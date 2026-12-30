@@ -24,6 +24,7 @@ from moveit_msgs.action import MoveGroup
 from moveit_msgs.msg import Constraints
 from moveit_msgs.msg import JointConstraint
 from moveit_msgs.msg import MoveItErrorCodes
+from moveit_msgs.msg import ServoStatus
 from rclpy.action import ActionClient
 from rclpy.parameter import Parameter
 from rclpy.qos import DurabilityPolicy
@@ -53,6 +54,8 @@ class ArmCheck:
         self.description = ""
         self.node.create_subscription(JointState, "/joint_states", lambda message: self.joints.update(zip(message.name, message.position)), 10)
         self.node.create_subscription(String, "/robot_description", lambda message: setattr(self, "description", message.data), QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
+        self.servo_status = None
+        self.node.create_subscription(ServoStatus, "/servo_server/status", lambda message: setattr(self, "servo_status", message.code), 10)
         self.twist_publisher = self.node.create_publisher(TwistStamped, "/servo_server/delta_twist_cmds", 10)
         self.transforms = Buffer()
         self.listener = TransformListener(self.transforms, self.node)
@@ -116,6 +119,9 @@ class ArmCheck:
     def check_motion_planning(self):
         if not self.wait(self.move_client.server_is_ready):
             return "the action '/move_group' did not come up within %.0f seconds" % self.timeout
+        # MoveIt Servo starts once a joint has changed after its own start, which the mock hardware, unlike a real arm, only does in a motion.
+        if not self.wait(lambda: self.twist_publisher.get_subscription_count() > 0):
+            return "nothing reads '/servo_server/delta_twist_cmds'"
         goal = MoveGroup.Goal()
         goal.request.group_name = "manipulator"
         goal.request.num_planning_attempts = 5
@@ -138,8 +144,8 @@ class ArmCheck:
         return None
 
     def check_teleoperation(self):
-        if not self.wait(lambda: self.twist_publisher.get_subscription_count() > 0):
-            return "nothing reads '/servo_server/delta_twist_cmds'"
+        if not self.wait(lambda: self.servo_status is not None):
+            return "MoveIt Servo published no status on '/servo_server/status' within %.0f seconds" % self.timeout
         if not self.wait(lambda: self.tool_position() is not None):
             return "no transform from 'base_link' to 'tool0'"
 

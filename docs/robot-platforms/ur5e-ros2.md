@@ -138,6 +138,7 @@ ros2 launch openrosde_ur5e_launch ur5e_teleop_default.launch.xml environment:=ga
 - MoveIt Servo moves the tip of the planning group `manipulator`, `tool0` in the default SRDF, along the `geometry_msgs/msg/TwistStamped` commands that arrive on `/servo_server/delta_twist_cmds`, in m/s and rad/s.
 - Each command names its frame in `header.frame_id`, such as `base_link` or `tool0`, and MoveIt Servo refuses a command without one.
 - The arm stops when no command arrives for half a second.
+- MoveIt Servo follows its first command once a joint has changed after its own start, so execute a motion with MoveIt first on the mock hardware, whose joints stand perfectly still.
 - `controller_mode:=velocity` sends joint velocities to `forward_velocity_controller` instead of positions to `joint_trajectory_controller`, is still experimental, and only starts with `environment:=gazebo`.
 - MoveIt and MoveIt Servo in trajectory mode share `joint_trajectory_controller`, so execute no planned motion while a teleop sends commands.
 
