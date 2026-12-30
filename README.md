@@ -5,6 +5,7 @@ It is an extension that OpenRoSDE finds by name once it is cloned into `extensio
 
 [![Test with OpenRoSDE](https://github.com/openrosde/openrosde-platform-ur5e/actions/workflows/test-with-openrosde.yml/badge.svg?branch=main)](https://github.com/openrosde/openrosde-platform-ur5e/actions/workflows/test-with-openrosde.yml)
 [![ROS Noetic](https://img.shields.io/badge/ROS_Noetic-Framework-blue?logo=ros&logoColor=white)](http://wiki.ros.org/noetic)
+[![ROS 2 Lyrical](https://img.shields.io/badge/ROS_2_Lyrical-Framework-blue?logo=ros&logoColor=white)](https://docs.ros.org/en/lyrical/)
 [![Gazebo](https://img.shields.io/badge/Gazebo-Simulator-blue)](http://gazebosim.org/)
 [![OpenRoSDE](https://img.shields.io/badge/OpenRoSDE-Platform-blue)](https://github.com/openrosde/openrosde)
 
@@ -12,9 +13,10 @@ It is an extension that OpenRoSDE finds by name once it is cloned into `extensio
 
 ## 🤖 Robot Platform
 
-| Platform    | Robot                                                                    | ROS          | Documentation                                                          |
-| ----------- | ------------------------------------------------------------------------ | ------------ | ---------------------------------------------------------------------- |
-| `ur5e-ros1` | [Universal Robots UR5e](https://www.universal-robots.com/products/ur5e/) | ROS 1 Noetic | [docs/robot-platforms/ur5e-ros1.md](docs/robot-platforms/ur5e-ros1.md) |
+| Platform    | Robot                                                                    | ROS           | Documentation                                                          |
+| ----------- | ------------------------------------------------------------------------ | ------------- | ---------------------------------------------------------------------- |
+| `ur5e-ros1` | [Universal Robots UR5e](https://www.universal-robots.com/products/ur5e/) | ROS 1 Noetic  | [docs/robot-platforms/ur5e-ros1.md](docs/robot-platforms/ur5e-ros1.md) |
+| `ur5e-ros2` | [Universal Robots UR5e](https://www.universal-robots.com/products/ur5e/) | ROS 2 Lyrical | [docs/robot-platforms/ur5e-ros2.md](docs/robot-platforms/ur5e-ros2.md) |
 
 The platform is the plain robot as sold, fixed to `world`, with MoveIt, MoveIt Servo, and the Universal Robots ROS Driver, and nothing mounted on its tool flange.
 A setup adds its grippers, cameras, and input devices from device extensions, and mounts them in a robot description package of its own, as [Robot Description](docs/robot-platforms/ur5e-ros1.md#-robot-description) describes.
@@ -34,7 +36,7 @@ A setup adds its grippers, cameras, and input devices from device extensions, an
     git clone https://github.com/openrosde/openrosde-platform-ur5e.git extensions/openrosde-platform-ur5e
     ```
 
-3. Switch to the platform, which also clones the Git submodules of every extension and applies their patches:
+3. Switch to the platform, which also clones the Git submodules of every extension and applies their patches, with `ur5e-ros2` in place of `ur5e-ros1` for ROS 2:
 
     ```shell
     bash ./SWITCH-ROBOT-PLATFORM.bash ur5e-ros1
@@ -46,7 +48,7 @@ A setup adds its grippers, cameras, and input devices from device extensions, an
     OPENROSDE_UR5E_TEACH_PENDANT_IP=<robot-ip>
     ```
 
-5. Pull or build the Docker images, then run the container and build the Catkin workspaces:
+5. Pull or build the Docker images, then run the container and build the workspaces:
 
     ```shell
     bash ./BUILD-DOCKER-IMAGE.bash
@@ -64,36 +66,45 @@ The core needs no change to find the platform, since `bash ./SWITCH-ROBOT-PLATFO
 Update the platform with `git -C extensions/openrosde-platform-ur5e pull`, then `bash ./scripts/update-git-submodules.bash`.
 
 > [!IMPORTANT]
-> `ur5e_bringup_default_realworld.launch` starts the driver in teach pendant mode, so the robot runs no program until an operator presses "Play" on the teach pendant.
+> The bringup of the real robot starts the driver in teach pendant mode on both ROS 1 and ROS 2, so the robot runs no program until an operator presses "Play" on the teach pendant.
 > Pass `headless_mode:=true` only with a person standing by the robot, as [Headless Mode](docs/robot-platforms/ur5e-ros1.md#-headless-mode) explains.
 
 ## 📁 Directory Structure
 
-| Path                                        | Content                                                                                                                            |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `env/ur5e-ros1.env`                         | Default setup of the platform, which `bash ./SWITCH-ROBOT-PLATFORM.bash ur5e-ros1` copies to `.env.custom` of the core.            |
-| `docker/ur5e-ros1-devel/Dockerfile`         | Platform image `ur5e-ros1-devel`, built on the image `openrosde-base-ros1` of the core.                                            |
-| `docker/docker-compose-ur5e-ros1.yaml`      | Docker Compose overlay of the platform.                                                                                            |
-| `ros1/ur5e_catkin_ws/`                      | Catkin workspace with `openrosde_ur5e_launch`, `openrosde_ur5e_teleop`, and `openrosde_ur5e_behaviors`.                            |
-| `tmux/ur5e-ros1.panes`                      | Panes of the `tmux` sessions of the platform.                                                                                      |
-| `ci/`                                       | Check of the plain UR5e in Gazebo, with its controllers and MoveIt Servo, which the CI runs in the container of the default setup. |
-| `docs/robot-platforms/ur5e-ros1.md`         | Documentation of the platform.                                                                                                     |
-| `.github/workflows/test-with-openrosde.yml` | Workflow that tests this platform with the core of OpenRoSDE, as [Continuous Integration](#-continuous-integration) describes.     |
-| `LICENSE`                                   | Text of the Apache License 2.0.                                                                                                    |
-| `NOTICE`                                    | MIT notice of the earlier code and notices of third-party software.                                                                |
+| Path                                        | Content                                                                                                                                  |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `env/ur5e-ros1.env`                         | Default setup of the platform, which `bash ./SWITCH-ROBOT-PLATFORM.bash ur5e-ros1` copies to `.env.custom` of the core.                  |
+| `env/ur5e-ros2.env`                         | Default setup of the platform on ROS 2.                                                                                                  |
+| `docker/ur5e-ros1-devel/Dockerfile`         | Platform image `ur5e-ros1-devel`, built on the image `openrosde-base-ros1` of the core.                                                  |
+| `docker/ur5e-ros2-devel/Dockerfile`         | Platform image `ur5e-ros2-devel`, built on the image `openrosde-base-ros2` of the core.                                                  |
+| `docker/docker-compose-ur5e-ros1.yaml`      | Docker Compose overlay of the platform.                                                                                                  |
+| `docker/docker-compose-ur5e-ros2.yaml`      | Docker Compose overlay of the platform on ROS 2.                                                                                         |
+| `ros1/ur5e_catkin_ws/`                      | Catkin workspace with `openrosde_ur5e_launch`, `openrosde_ur5e_teleop`, and `openrosde_ur5e_behaviors`.                                  |
+| `ros2/ur5e_colcon_ws/`                      | colcon workspace with `openrosde_ur5e_launch` and `openrosde_ur5e_teleop`.                                                               |
+| `tmux/ur5e-ros1.panes`                      | Panes of the `tmux` sessions of the platform.                                                                                            |
+| `tmux/ur5e-ros2.panes`                      | Panes of the `tmux` sessions of the platform on ROS 2.                                                                                   |
+| `ci/`                                       | Checks of the plain UR5e in simulation, with its controllers and MoveIt Servo, which the CI runs in the container of each default setup. |
+| `docs/robot-platforms/ur5e-ros1.md`         | Documentation of the platform.                                                                                                           |
+| `docs/robot-platforms/ur5e-ros2.md`         | Documentation of the platform on ROS 2, with the names that change.                                                                      |
+| `.github/workflows/test-with-openrosde.yml` | Workflow that tests this platform with the core of OpenRoSDE, as [Continuous Integration](#-continuous-integration) describes.           |
+| `LICENSE`                                   | Text of the Apache License 2.0.                                                                                                          |
+| `NOTICE`                                    | MIT notice of the earlier code and notices of third-party software.                                                                      |
 
 The layout is the one of the core, which the [Extensions](https://github.com/openrosde/openrosde/blob/dev/docs/extensions.md) guide of OpenRoSDE describes.
 
 ## 📖 Documentation
 
-| Document                                                                                 | Description                                                             |
-| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| [Robot Platforms / UR5e](docs/robot-platforms/ur5e-ros1.md)                              | Universal Robots UR5e configuration, simulation, and operation          |
-| [`openrosde_ur5e_launch`](ros1/ur5e_catkin_ws/src/openrosde_ur5e_launch/README.md)       | Launch files and the robot description package contract of the platform |
-| [`openrosde_ur5e_teleop`](ros1/ur5e_catkin_ws/src/openrosde_ur5e_teleop/README.md)       | MoveIt Servo teleoperation on `/servo_server/delta_twist_cmds`          |
-| [`openrosde_ur5e_behaviors`](ros1/ur5e_catkin_ws/src/openrosde_ur5e_behaviors/README.md) | FlexBE behaviors of the platform                                        |
-| [Basic Usage](https://github.com/openrosde/openrosde/blob/dev/docs/basic-usage.md)       | Full setup guide of the core of OpenRoSDE                               |
-| [Extensions](https://github.com/openrosde/openrosde/blob/dev/docs/extensions.md)         | How OpenRoSDE finds the files of a cloned extension and tests it        |
+| Document                                                                                    | Description                                                             |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| [Robot Platforms / UR5e](docs/robot-platforms/ur5e-ros1.md)                                 | Universal Robots UR5e configuration, simulation, and operation          |
+| [Robot Platforms / UR5e on ROS 2](docs/robot-platforms/ur5e-ros2.md)                        | Configuration, simulation, and operation on ROS 2                       |
+| [`openrosde_ur5e_launch`](ros1/ur5e_catkin_ws/src/openrosde_ur5e_launch/README.md)          | Launch files and the robot description package contract of the platform |
+| [`openrosde_ur5e_launch` on ROS 2](ros2/ur5e_colcon_ws/src/openrosde_ur5e_launch/README.md) | Launch files of the platform on ROS 2                                   |
+| [`openrosde_ur5e_teleop`](ros1/ur5e_catkin_ws/src/openrosde_ur5e_teleop/README.md)          | MoveIt Servo teleoperation on `/servo_server/delta_twist_cmds`          |
+| [`openrosde_ur5e_teleop` on ROS 2](ros2/ur5e_colcon_ws/src/openrosde_ur5e_teleop/README.md) | MoveIt Servo teleoperation on ROS 2                                     |
+| [`openrosde_ur5e_behaviors`](ros1/ur5e_catkin_ws/src/openrosde_ur5e_behaviors/README.md)    | FlexBE behaviors of the platform                                        |
+| [Basic Usage](https://github.com/openrosde/openrosde/blob/dev/docs/basic-usage.md)          | Full setup guide of the core of OpenRoSDE                               |
+| [Extensions](https://github.com/openrosde/openrosde/blob/dev/docs/extensions.md)            | How OpenRoSDE finds the files of a cloned extension and tests it        |
 
 ## 🧪 Continuous Integration
 
@@ -103,13 +114,14 @@ It calls the reusable workflow `extension.yml` of the core, `openrosde/openrosde
 - It checks out the core on `dev` and clones the public extensions that `ci/extensions.repos` of the core pins.
 - It checks out the commit under test in place of the pinned clone of this platform, so that a pull request from a fork is tested too.
 - It tests only the setups that activate this platform, and builds the image of the platform locally on the published images of the core.
-- It builds the Catkin workspaces in that image, then checks every launch entry point of the panes and runs `ci/check-in-container.bash` of this platform in a container with no network.
+- It builds the workspaces in that image, then checks every launch entry point of the panes and runs `ci/check-in-container.bash` of this platform in a container with no network.
 - It also checks that no script of the CI can move a robot, and that the meshes of the workspaces convert into valid GLB files.
 
-The CI of the core of OpenRoSDE tests this platform at the commit that `ci/extensions.repos` of the core pins: it builds or reuses the image `ghcr.io/openrosde/ur5e-ros1-devel`, builds the Catkin workspaces in it, and checks every launch entry point of the panes.
-It publishes the image as `dev` or `main` from those branches of the core, and under the tag of a release of the core, such as `v3.0.0`.
+The CI of the core of OpenRoSDE tests this platform at the commit that `ci/extensions.repos` of the core pins: it builds or reuses the images `ghcr.io/openrosde/ur5e-ros1-devel` and `ghcr.io/openrosde/ur5e-ros2-devel`, builds the workspaces in each, and checks every launch entry point of the panes.
+It publishes the images as `dev` or `main` from those branches of the core, and under the tag of a release of the core, such as `v3.0.0`.
 
 In the container of the default setup `ur5e-ros1`, cut from every network, `ci/check-in-container.bash` starts the plain UR5e in Gazebo with `gzserver` alone and MoveIt Servo, checks its controllers, switches between two of them, and checks `/joint_states` and MoveIt Servo, which only the simulated arm feels.
+In the container of `ur5e-ros2`, it starts the arm in Gazebo, then the driver on its mock hardware, and in each it plans and executes a motion with MoveIt, drives the arm with MoveIt Servo, and switches between two controllers.
 
 ## 🔗 External Resources
 
@@ -155,11 +167,13 @@ See [`LICENSE`](LICENSE) for the license, and [`NOTICE`](NOTICE) for the MIT not
 ## 📜 Third-Party Software
 
 This repository holds one file of third-party code, the default kinematics of the Universal Robots UR5e, copied from `ur_description`.
-The image `ur5e-ros1-devel` and the Catkin workspace bring the third-party software below, each under its own license, as [`NOTICE`](NOTICE) records.
+The images `ur5e-ros1-devel` and `ur5e-ros2-devel` bring the third-party software below, each under its own license, as [`NOTICE`](NOTICE) records.
 
-| Component                                                                                            | Source                                                                                                                                                                           | License                                                                                                            |
-| ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Default kinematics of `ur_description`, in `openrosde_ur5e_launch/config/ur5e/ur5e_calibration.yaml` | `ur_description` 1.5.0 of https://github.com/ros-industrial/universal_robot                                                                                                      | [BSD-3-Clause](https://spdx.org/licenses/BSD-3-Clause.html) (ROS-Industrial)                                       |
-| Universal Robots ROS Driver: `ur_robot_driver` and `ur_calibration`                                  | Debian packages `ros-noetic-ur-robot-driver` and `ros-noetic-ur-calibration` of the image `ur5e-ros1-devel`, from https://github.com/UniversalRobots/Universal_Robots_ROS_Driver | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html), with parts under BSD-2-Clause and Zlib                    |
-| ROS-Industrial Universal Robot: `ur_description`, `ur_gazebo`, and `ur5e_moveit_config`              | Debian package `ros-noetic-universal-robots` of the image `ur5e-ros1-devel`, from https://github.com/ros-industrial/universal_robot                                              | [BSD-3-Clause](https://spdx.org/licenses/BSD-3-Clause.html), and the terms of Universal Robots A/S for some meshes |
-| ROS Noetic, Gazebo, MoveIt, FlexBE, and the other packages of the image `openrosde-base-ros1`        | The core of OpenRoSDE, https://github.com/openrosde/openrosde                                                                                                                    | Per upstream, such as BSD, Apache-2.0, or MIT                                                                      |
+| Component                                                                                                                                                 | Source                                                                                                                                                                           | License                                                                                                                                             |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Default kinematics of `ur_description`, in `openrosde_ur5e_launch/config/ur5e/ur5e_calibration.yaml`                                                      | `ur_description` 1.5.0 of https://github.com/ros-industrial/universal_robot                                                                                                      | [BSD-3-Clause](https://spdx.org/licenses/BSD-3-Clause.html) (ROS-Industrial)                                                                        |
+| Universal Robots ROS Driver: `ur_robot_driver` and `ur_calibration`                                                                                       | Debian packages `ros-noetic-ur-robot-driver` and `ros-noetic-ur-calibration` of the image `ur5e-ros1-devel`, from https://github.com/UniversalRobots/Universal_Robots_ROS_Driver | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html), with parts under BSD-2-Clause and Zlib                                                     |
+| ROS-Industrial Universal Robot: `ur_description`, `ur_gazebo`, and `ur5e_moveit_config`                                                                   | Debian package `ros-noetic-universal-robots` of the image `ur5e-ros1-devel`, from https://github.com/ros-industrial/universal_robot                                              | [BSD-3-Clause](https://spdx.org/licenses/BSD-3-Clause.html), and the terms of Universal Robots A/S for some meshes                                  |
+| Universal Robots packages for ROS 2: `ur_robot_driver`, `ur_controllers`, `ur_calibration`, `ur_client_library`, `ur_description`, and `ur_simulation_gz` | Debian packages `ros-lyrical-ur-*` of the image `ur5e-ros2-devel`, from https://github.com/UniversalRobots                                                                       | [BSD-3-Clause](https://spdx.org/licenses/BSD-3-Clause.html), with `ur_client_library` under [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) |
+| ROS Noetic, Gazebo, MoveIt, FlexBE, and the other packages of the image `openrosde-base-ros1`                                                             | The core of OpenRoSDE, https://github.com/openrosde/openrosde                                                                                                                    | Per upstream, such as BSD, Apache-2.0, or MIT                                                                                                       |
+| ROS 2 Lyrical, Gazebo, MoveIt, `ros2_control`, and the other packages of the image `openrosde-base-ros2`                                                  | The core of OpenRoSDE, https://github.com/openrosde/openrosde, and the ROS 2 repositories                                                                                        | Per upstream, such as BSD, Apache-2.0, or MIT                                                                                                       |

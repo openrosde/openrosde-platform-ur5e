@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<launch>
+
+  <!-- https://github.com/UniversalRobots/Universal_Robots_ROS2_GZ_Simulation -->
+  <!-- Upstream default: $(find-pkg-share ur_simulation_gz)/launch/ur_sim_control.launch.py -->
+
+  <!-- Resolve the robot description in the package that 'OPENROSDE_UR5E_DESCRIPTION_PACKAGE' names, which defaults to 'openrosde_ur5e_launch'. -->
+  <!-- A setup replaces it with its own package, which holds 'urdf/ur5e_<environment>.xacro', 'config/ur5e/ur5e_<environment>.srdf', 'config/ur5e/ur5e_calibration.yaml', and 'config/rviz/ur5e_rviz_default.rviz'. -->
+  <arg name="description_package" default="$(eval '\'$(env OPENROSDE_UR5E_DESCRIPTION_PACKAGE \'\')\' or \'openrosde_ur5e_launch\'')" />
+  <arg name="description_file" default="$(find-pkg-share $(var description_package))/urdf/ur5e_gazebo.xacro" />
+
+  <!-- Gazebo simulation arguments. -->
+  <arg name="gui" default="true" description="Open the window of Gazebo, or else run its server alone" />
+  <arg name="gazebo_world" default="empty.sdf" />
+
+  <!-- Gazebo controller arguments, whose names are those of the driver of the real robot. -->
+  <arg name="controller_config_file" default="$(find-pkg-share ur_simulation_gz)/config/ur_controllers.yaml" />
+  <arg name="initial_joint_controller" default="joint_trajectory_controller" />
+
+  <!-- Let Gazebo find the 'package://' meshes of the robot and of the package of a setup. -->
+  <append_env name="GZ_SIM_RESOURCE_PATH" value="$(find-pkg-share ur_description)/.." />
+  <append_env name="GZ_SIM_RESOURCE_PATH" value="$(find-pkg-share $(var description_package))/.." />
+
+  <!-- Start Gazebo with the robot, its controllers, and its clock. -->
+  <include file="$(find-pkg-share ur_simulation_gz)/launch/ur_sim_control.launch.py">
+    <arg name="ur_type" value="ur5e" />
+    <arg name="description_file" value="$(var description_file)" />
+    <arg name="controllers_file" value="$(var controller_config_file)" />
+    <arg name="initial_joint_controller" value="$(var initial_joint_controller)" />
+    <arg name="world_file" value="$(var gazebo_world)" />
+    <arg name="gazebo_gui" value="$(var gui)" />
+    <arg name="safety_limits" value="false" />
+    <arg name="launch_rviz" value="false" />
+  </include>
+
+  <!-- Load the other controllers of the arm without starting them, so that a teleop can switch to them. -->
+  <node pkg="controller_manager" exec="spawner" name="spawner_stopped_controllers" args="forward_velocity_controller forward_position_controller --inactive --param-file $(var controller_config_file)" />
+
+  <!-- Maximize the Gazebo window after it opens. -->
+  <executable cmd="$(find-pkg-prefix openrosde_launch)/lib/openrosde_launch/maximize-app-window.bash Gazebo" if="$(var gui)" />
+
+</launch>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<launch>
+
+  <!-- https://github.com/UniversalRobots/Universal_Robots_ROS2_Driver -->
+  <!-- Upstream default: $(find-pkg-share ur_robot_driver)/launch/ur_control.launch.py -->
+
+  <arg name="robot_ip" default="$(env OPENROSDE_UR5E_TEACH_PENDANT_IP '')" />
+  <!-- Teach pendant mode by default, where an operator starts the 'external_control' program on the teach pendant. -->
+  <!-- 'headless_mode:=true' lets the driver start that program itself as soon as it connects, so only a setup that wants it sets it. -->
+  <arg name="headless_mode" default="false" />
+  <!-- 'use_mock_hardware:=true' replaces the robot with joints that follow their commands at once, so that a check needs no robot and no network. -->
+  <arg name="use_mock_hardware" default="false" />
+
+  <!-- Start the driver with the robot description of OpenRoSDE and the controllers of upstream. -->
+  <include file="$(find-pkg-share ur_robot_driver)/launch/ur_control.launch.py">
+    <arg name="ur_type" value="ur5e" />
+    <arg name="robot_ip" value="$(var robot_ip)" />
+    <arg name="headless_mode" value="$(var headless_mode)" />
+    <arg name="use_mock_hardware" value="$(var use_mock_hardware)" />
+    <arg name="description_launchfile" value="$(find-pkg-share openrosde_ur5e_launch)/launch/ur5e_description_default_realworld.launch.xml" />
+    <arg name="safety_limits" value="false" />
+    <arg name="launch_rviz" value="false" />
+  </include>
+
+</launch>

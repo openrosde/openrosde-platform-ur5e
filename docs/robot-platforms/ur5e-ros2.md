@@ -1,0 +1,139 @@
+# Universal Robots UR5e on ROS 2
+
+Platform-specific documentation for the [Universal Robots UR5e](https://www.universal-robots.com/products/ur5e/) on ROS 2 Lyrical Luth within OpenRoSDE, beside the platform `ur5e-ros1` of the same robot on ROS 1 Noetic, which [ur5e-ros1.md](ur5e-ros1.md) describes.
+The robot itself, its network, its bootup, its setup, its shutdown, and its emergency button are the same on both, so that page describes them once.
+
+## 🔗 External Resources
+
+- Official documentation of the ROS packages: [https://docs.universal-robots.com/Universal_Robots_ROS_Documentation/](https://docs.universal-robots.com/Universal_Robots_ROS_Documentation/)
+- Universal Robots ROS 2 Driver: [https://github.com/UniversalRobots/Universal_Robots_ROS2_Driver](https://github.com/UniversalRobots/Universal_Robots_ROS2_Driver)
+- Universal Robots simulation in Gazebo: [https://github.com/UniversalRobots/Universal_Robots_ROS2_GZ_Simulation](https://github.com/UniversalRobots/Universal_Robots_ROS2_GZ_Simulation)
+- MoveIt Servo: [https://github.com/moveit/moveit2/tree/main/moveit_ros/moveit_servo](https://github.com/moveit/moveit2/tree/main/moveit_ros/moveit_servo)
+- ROS 2 in OpenRoSDE: [https://github.com/openrosde/openrosde/blob/dev/docs/ros2.md](https://github.com/openrosde/openrosde/blob/dev/docs/ros2.md)
+
+## ⚙️ Platform Configuration
+
+Switch to the platform on ROS 2:
+
+```shell
+bash ./SWITCH-ROBOT-PLATFORM.bash ur5e-ros2
+```
+
+Set the IP address of the teach pendant of your robot in `.env.custom`, which the template leaves empty:
+
+```shell
+OPENROSDE_UR5E_TEACH_PENDANT_IP=<robot-ip>
+```
+
+| Item      | Value                                                                                      |
+| --------- | ------------------------------------------------------------------------------------------ |
+| Image     | `ur5e-ros2-devel`, built from `docker/ur5e-ros2-devel/Dockerfile` on `openrosde-base-ros2` |
+| Workspace | `ros2/ur5e_colcon_ws/`, with `openrosde_ur5e_launch` and `openrosde_ur5e_teleop`           |
+| Panes     | `tmux/ur5e-ros2.panes`, in the layouts `default-gazebo` and `default-realworld`            |
+| Domain    | `OPENROSDE_ROS2_DOMAIN_ID=0`, which every machine of the session must share                |
+
+The ROS 2 repositories release the driver, the description, and the simulation of Universal Robots for Lyrical, with MoveIt and MoveIt Servo, so the image installs them and the workspace builds none of them.
+
+## 🔀 Name Changes
+
+Both platforms start the same parts of the robot, and most topics keep their names.
+These names change on ROS 2, so an application that uses one of them needs the new one:
+
+| Name                                    | ROS 1                                                                          | ROS 2                                                                       |
+| --------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| Launch files of MoveIt and the teleop   | `ur5e_<part>_default_gazebo.launch` and `ur5e_<part>_default_realworld.launch` | `ur5e_<part>_default.launch.xml environment:=<environment>`                 |
+| Launch file of RViz                     | `ur5e_rviz_default.launch`                                                     | `ur5e_rviz_default.launch.xml environment:=<environment>`                   |
+| Trajectory controller of the real robot | `scaled_pos_joint_traj_controller`                                             | `joint_trajectory_controller`                                               |
+| Trajectory controller in Gazebo         | `eff_joint_traj_controller`                                                    | `joint_trajectory_controller`                                               |
+| Velocity controller                     | `joint_group_vel_controller`                                                   | `forward_velocity_controller`                                               |
+| Controller of the joint states          | `joint_state_controller`                                                       | `joint_state_broadcaster`                                                   |
+| Robot description                       | Parameter `/robot_description`                                                 | Topic `/robot_description`, a latched `std_msgs/msg/String`                 |
+| SRDF                                    | Parameter `/robot_description_semantic`                                        | Topic `/robot_description_semantic`, a latched `std_msgs/msg/String`        |
+| Action of MoveIt                        | `/move_group`                                                                  | `/move_group`, which upstream names `/move_action`                          |
+| Twists of the teleop                    | `/servo_server/delta_twist_cmds`                                               | `/servo_server/delta_twist_cmds`, whose `header.frame_id` must name a frame |
+
+## 🧩 Robot Description
+
+The launch files load the robot description, the SRDF, the calibration, and the RViz layout from the ROS package that `OPENROSDE_UR5E_DESCRIPTION_PACKAGE` names, as on ROS 1, with the same files under the same names.
+[Robot Description](ur5e-ros1.md#-robot-description) lists them.
+
+- The xacro files of a setup call the macro `openrosde_ur5e` of `urdf/inc/ur5e_macro.xacro` of the ROS 2 package `openrosde_ur5e_launch`, with `environment` set to `gazebo` or `realworld`, then mount the devices of the setup on `tool0` or `world`.
+- The SRDFs and the calibration of the default description come from the package of ROS 1, so one copy serves both ROS.
+
+The default calibration holds the nominal kinematics of `ur_description`, so a setup replaces it with the calibration of its own robot, which this command only reads from the robot:
+
+```shell
+ros2 launch ur_calibration calibration_correction.launch.py robot_ip:=<robot-ip> target_filename:="${HOME}/ur5e_calibration.yaml"
+```
+
+## 🎮 Gazebo Simulation
+
+Open the `tmux` session of the simulation, whose panes start the bringup, RViz, MoveIt, and MoveIt Servo, each after a key press:
+
+```shell
+bash ./RUN-TMUX-SESSION.bash #[docker-project] default-gazebo
+```
+
+Plan and execute a motion with the panel `MotionPlanning` of RViz, or send a goal to the action `/move_group`.
+
+## 🧰 Mock Hardware
+
+The driver also runs with no robot and no simulation, on joints that follow their commands at once, which suits a test of an application:
+
+```shell
+ros2 launch openrosde_ur5e_launch ur5e_bringup_default_realworld.launch.xml use_mock_hardware:=true robot_ip:=127.0.0.1
+```
+
+## 🤖 Real Robot
+
+> [!WARNING]
+> This platform has run in Gazebo and on the mock hardware of the driver, and has not run on a real UR5e yet.
+> Stay beside the robot with the emergency stop button in your hand for its first motions, at a low speed set on the teach pendant.
+
+> [!IMPORTANT]
+> `ur5e_bringup_default_realworld.launch.xml` starts the driver in teach pendant mode, so the robot runs no program until an operator presses "Play" on the teach pendant.
+> Pass `headless_mode:=true` only with a person standing by the robot, as [Headless Mode](ur5e-ros1.md#-headless-mode) explains.
+
+1. Set up the robot, its network, and the program `external_control` as [Robot Setup](ur5e-ros1.md#️-robot-setup) describes.
+2. Open the `tmux` session of the real robot, and start the bringup:
+
+    ```shell
+    bash ./RUN-TMUX-SESSION.bash #[docker-project] default-realworld
+    ```
+
+3. Press the "Play" button on the teach pendant, then start RViz, MoveIt, and MoveIt Servo from their panes.
+
+## 🕹️ Robot Teleoperation
+
+`ur5e_teleop_default.launch.xml` starts MoveIt Servo and the controller that it commands:
+
+```shell
+ros2 launch openrosde_ur5e_launch ur5e_teleop_default.launch.xml environment:=gazebo
+```
+
+- MoveIt Servo moves the tip of the planning group `manipulator`, `tool0` in the default SRDF, along the `geometry_msgs/msg/TwistStamped` commands that arrive on `/servo_server/delta_twist_cmds`, in m/s and rad/s.
+- Each command names its frame in `header.frame_id`, such as `base_link` or `tool0`, and MoveIt Servo refuses a command without one.
+- The arm stops when no command arrives for half a second.
+- `controller_mode:=velocity` sends joint velocities to `forward_velocity_controller` instead of positions to `joint_trajectory_controller`, and is still experimental.
+- MoveIt and MoveIt Servo in trajectory mode share `joint_trajectory_controller`, so execute no planned motion while a teleop sends commands.
+
+## 📋 Launch Files Reference
+
+The following launch files are available for the platform (package: `openrosde_ur5e_launch`):
+
+| Launch File                                     | Description                                                                                                 |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `ur5e_bringup_default_gazebo.launch.xml`        | Universal Robots UR5e Gazebo simulation, with `gui:=false` for the server alone                             |
+| `ur5e_bringup_default_realworld.launch.xml`     | Universal Robots UR5e driver, in teach pendant mode by default, with `use_mock_hardware:=true` for no robot |
+| `ur5e_description_default_realworld.launch.xml` | Robot description adapter for the Universal Robots UR5e driver                                              |
+| `ur5e_moveit_default.launch.xml`                | MoveIt motion planning, with `environment:=gazebo` or `environment:=realworld`                              |
+| `ur5e_rviz_default.launch.xml`                  | RViz visualization, with `environment:=gazebo` or `environment:=realworld`                                  |
+| `ur5e_teleop_default.launch.xml`                | MoveIt Servo on `/servo_server/delta_twist_cmds`, with `environment:=gazebo` or `environment:=realworld`    |
+
+The FlexBE behaviors of the platform run on ROS 1 alone.
+
+## 🧪 Continuous Integration
+
+- The CI of the core builds `ur5e-ros2-devel` on the base image of ROS 2 and tests the setup `ur5e-ros2`: it builds the colcon workspace, checks the robot model through `rosbridge`, and loads every launch entry point of the panes with `ros2 launch --show-args`.
+- `ci/check-in-container.bash` then runs `ci/check-ros2-arm.bash` in the container with no network, which starts `ci/ur5e_ros2_check.launch.xml` with the arm in Gazebo without a window, then with the driver on its mock hardware.
+- `ci/check-ros2-arm.py` checks in each the controllers, `/joint_states`, and `/robot_description`, plans and executes a motion through `/move_group`, drives the arm with a twist on `/servo_server/delta_twist_cmds`, and switches between the two controllers of the teleop.

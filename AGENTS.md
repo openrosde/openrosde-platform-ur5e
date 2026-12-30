@@ -4,14 +4,15 @@ Instructions for AI agents and people working on this repository, the platform o
 
 ## Repository Overview
 
-This repository is an extension that the core of OpenRoSDE finds once it is cloned into `extensions/openrosde-platform-ur5e/` of the core, where `bash ./SWITCH-ROBOT-PLATFORM.bash ur5e-ros1` selects it.
-It holds the robot as sold, with its public drivers, on ROS 1 Noetic, and nothing else.
+This repository is an extension that the core of OpenRoSDE finds once it is cloned into `extensions/openrosde-platform-ur5e/` of the core, where `bash ./SWITCH-ROBOT-PLATFORM.bash ur5e-ros1` or `ur5e-ros2` selects it.
+It holds the robot as sold, with its public drivers, on ROS 1 Noetic and on ROS 2 Lyrical, and nothing else.
 
-- `env/ur5e-ros1.env`, `docker/ur5e-ros1-devel/Dockerfile`, and `docker/docker-compose-ur5e-ros1.yaml`: The variables, the image layer, and the overlay of the platform.
-- `ros1/ur5e_catkin_ws/src/`: The packages `openrosde_ur5e_launch`, `openrosde_ur5e_teleop`, and `openrosde_ur5e_behaviors`.
-- `tmux/ur5e-ros1.panes`: The panes of the `tmux` sessions of the platform.
-- `docs/robot-platforms/ur5e-ros1.md`: The guide of the platform.
-- `ci/`: The check of the robot in Gazebo with MoveIt Servo.
+- `env/<platform>.env`, `docker/<platform>-devel/Dockerfile`, and `docker/docker-compose-<platform>.yaml`: The variables, the image layer, and the overlay of `ur5e-ros1` and `ur5e-ros2`.
+- `ros1/ur5e_catkin_ws/src/`: The packages `openrosde_ur5e_launch`, `openrosde_ur5e_teleop`, and `openrosde_ur5e_behaviors` on ROS 1.
+- `ros2/ur5e_colcon_ws/src/`: The packages `openrosde_ur5e_launch`, which installs the SRDFs and the calibration of the one on ROS 1, and `openrosde_ur5e_teleop` on ROS 2.
+- `tmux/<platform>.panes`: The panes of the `tmux` sessions of the platform.
+- `docs/robot-platforms/<platform>.md`: The guides of the platform, whose page for ROS 2 lists the names that change.
+- `ci/`: The checks of the robot in simulation, with its controllers, MoveIt, and MoveIt Servo.
 
 <!-- shared-conventions:start -->
 

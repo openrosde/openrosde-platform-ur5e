@@ -1,0 +1,32 @@
+# Settings of MoveIt Servo for the UR5e, with the values of 'config/ur5e_moveit_servo_trajectory.yaml' on ROS 1 for each setting that MoveIt 2 still has.
+# 'ur5e_teleop.launch.xml' adds the topic and the type of the output, which depend on its argument 'controller_mode'.
+/**:
+  ros__parameters:
+    # Wait for the bringup to publish the robot description, in seconds.
+    robot_description_timeout: 60.0
+
+    moveit_servo:
+      move_group_name: manipulator
+      publish_period: 0.01
+
+      # Take velocities in m/s and rad/s on '/servo_server/delta_twist_cmds', in the frame that each message names.
+      command_in_type: speed_units
+      cartesian_command_in_topic: ~/delta_twist_cmds
+      joint_command_in_topic: ~/delta_joint_cmds
+      joint_topic: /joint_states
+      status_topic: ~/status
+
+      # Stop once the last command is older than this, in seconds.
+      incoming_command_timeout: 0.5
+
+      # Slow down near a singularity, then stop.
+      lower_singularity_threshold: 17.0
+      hard_stop_singularity_threshold: 30.0
+      joint_limit_margins: [0.1]
+
+      # Slow down near a collision, with the robot itself or with the planning scene that 'move_group' publishes.
+      check_collisions: true
+      collision_check_rate: 20.0
+      self_collision_proximity_threshold: 0.01
+      scene_collision_proximity_threshold: 0.02
+      is_primary_planning_scene_monitor: false

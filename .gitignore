@@ -17,5 +17,10 @@ __pycache__/
 **/ros1/*_catkin_ws/.catkin_workspace
 **/ros1/*_catkin_ws/install/
 
+# 'colcon build' auto-generated files of the platform on ROS 2:
+**/ros2/*_colcon_ws/build/
+**/ros2/*_colcon_ws/install/
+**/ros2/*_colcon_ws/log/
+
 # 'rosbag' files:
 *.bag

@@ -1,3 +1,5 @@
-# Launch files of simulations that a script of 'ci/' may start with 'roslaunch', which 'ci/check-no-motion.bash' of the core reads, one file name per line.
-# 'ci/check-gazebo.bash' starts the plain UR5e in Gazebo alone, with MoveIt Servo, in a container without network.
+# Launch files of simulations that a script of 'ci/' may start with 'roslaunch' or 'ros2 launch', which 'ci/check-no-motion.bash' of the core reads, one file name per line.
+# 'ci/check-gazebo.bash' starts the plain UR5e on ROS 1 in Gazebo alone, with MoveIt Servo, in a container without network.
 ur5e_gazebo_check.launch
+# 'ci/check-ros2-arm.bash' starts the plain UR5e on ROS 2 in Gazebo, then on the mock hardware of its driver, with MoveIt and MoveIt Servo, in a container without network.
+ur5e_ros2_check.launch.xml

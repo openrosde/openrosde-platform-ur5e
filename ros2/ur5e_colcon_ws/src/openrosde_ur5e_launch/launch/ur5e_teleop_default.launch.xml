@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<launch>
+
+  <!-- OpenRoSDE-specific launch: starts MoveIt Servo, which listens on '/servo_server/delta_twist_cmds', with the model of the robot. -->
+  <!-- An input device or an application publishes 'geometry_msgs/msg/TwistStamped' commands on that topic, as a setup chooses. -->
+
+  <!-- 'environment' is 'gazebo' for the simulated robot, whose clock is that of the simulation, or 'realworld' for the real one. -->
+  <arg name="environment" description="Robot to work with">
+    <choice value="gazebo" />
+    <choice value="realworld" />
+  </arg>
+  <let name="use_sim_time" value="$(eval '\'$(var environment)\' == \'gazebo\'')" />
+
+  <!-- Resolve the robot description in the package that 'OPENROSDE_UR5E_DESCRIPTION_PACKAGE' names, which defaults to 'openrosde_ur5e_launch'. -->
+  <!-- A setup replaces it with its own package, which holds 'urdf/ur5e_<environment>.xacro', 'config/ur5e/ur5e_<environment>.srdf', 'config/ur5e/ur5e_calibration.yaml', and 'config/rviz/ur5e_rviz_default.rviz'. -->
+  <arg name="description_package" default="$(eval '\'$(env OPENROSDE_UR5E_DESCRIPTION_PACKAGE \'\')\' or \'openrosde_ur5e_launch\'')" />
+  <arg name="semantic_description_file" default="$(find-pkg-share $(var description_package))/config/ur5e/ur5e_$(var environment).srdf" />
+
+  <arg name="controller_mode" default="trajectory" />
+
+  <include file="$(find-pkg-share openrosde_ur5e_teleop)/launch/ur5e_teleop.launch.xml">
+    <arg name="controller_mode" value="$(var controller_mode)" />
+    <arg name="semantic_description_file" value="$(var semantic_description_file)" />
+    <arg name="kinematics_file" value="$(find-pkg-share openrosde_ur5e_launch)/config/moveit/ur5e_kinematics.yaml" />
+    <arg name="joint_limits_file" value="$(find-pkg-share openrosde_ur5e_launch)/config/moveit/ur5e_joint_limits.yaml" />
+    <arg name="use_sim_time" value="$(var use_sim_time)" />
+  </include>
+
+</launch>
