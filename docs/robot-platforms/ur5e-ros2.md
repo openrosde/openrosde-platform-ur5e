@@ -140,6 +140,7 @@ ros2 launch openrosde_ur5e_launch ur5e_teleop_default.launch.xml environment:=ga
 - The arm stops when no command arrives for half a second.
 - MoveIt Servo follows its first command once a joint has changed after its own start, so execute a motion with MoveIt first on the mock hardware, whose joints stand perfectly still.
 - `controller_mode:=velocity` sends joint velocities to `forward_velocity_controller` instead of positions to `joint_trajectory_controller`, is still experimental, and only starts with `environment:=gazebo`.
+- Let go of the input device before you start the program of the robot or a controller again, since MoveIt Servo keeps moving its target meanwhile, and the arm would jump to it.
 - MoveIt and MoveIt Servo in trajectory mode share `joint_trajectory_controller`, so execute no planned motion while a teleop sends commands.
 
 > [!WARNING]
