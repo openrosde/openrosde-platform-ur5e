@@ -25,12 +25,12 @@ Set the IP address of the teach pendant of your robot in `.env.custom`, which th
 OPENROSDE_UR5E_TEACH_PENDANT_IP=<robot-ip>
 ```
 
-| Item      | Value                                                                                      |
-| --------- | ------------------------------------------------------------------------------------------ |
-| Image     | `ur5e-ros2-devel`, built from `docker/ur5e-ros2-devel/Dockerfile` on `openrosde-base-ros2` |
-| Workspace | `ros2/ur5e_colcon_ws/`, with `openrosde_ur5e_launch` and `openrosde_ur5e_teleop`           |
-| Panes     | `tmux/ur5e-ros2.panes`, in the layouts `default-gazebo` and `default-realworld`            |
-| Domain    | `OPENROSDE_ROS2_DOMAIN_ID=0`, which every machine of the session must share                |
+| Item      | Value                                                                                                         |
+| --------- | ------------------------------------------------------------------------------------------------------------- |
+| Image     | `ur5e-ros2-devel`, built from `docker/ur5e-ros2-devel/Dockerfile` on `openrosde-base-ros2`                    |
+| Workspace | `ros2/ur5e_colcon_ws/`, with `openrosde_ur5e_launch`, `openrosde_ur5e_teleop`, and `openrosde_ur5e_behaviors` |
+| Panes     | `tmux/ur5e-ros2.panes`, in the layouts `default-gazebo` and `default-realworld`                               |
+| Domain    | `OPENROSDE_ROS2_DOMAIN_ID=0`, which every machine of the session must share                                   |
 
 The ROS 2 repositories release the driver, the description, and the simulation of Universal Robots for Lyrical, with MoveIt and MoveIt Servo, so the image installs them and the workspace builds none of them.
 
@@ -130,7 +130,20 @@ The following launch files are available for the platform (package: `openrosde_u
 | `ur5e_rviz_default.launch.xml`                  | RViz visualization, with `environment:=gazebo` or `environment:=realworld`                                  |
 | `ur5e_teleop_default.launch.xml`                | MoveIt Servo on `/servo_server/delta_twist_cmds`, with `environment:=gazebo` or `environment:=realworld`    |
 
-The FlexBE behaviors of the platform run on ROS 1 alone.
+## 🧪 FlexBE Behavior
+
+The `openrosde_ur5e_flexbe_behaviors` package provides an example behavior that loops the arm between the `home` and `up` SRDF named states using `SrdfStateToMoveit` of `openrosde_flexbe_states` of the core and `WaitState`.
+
+To start the FlexBE behavior engine and WebUI:
+
+```shell
+ros2 launch openrosde_launch flexbe_webui_default.launch.xml
+```
+
+Start the bringup and MoveIt, then load the `UR5e Example Behavior` behavior in the WebUI and start it.
+
+> [!WARNING]
+> The behavior moves the arm as soon as it starts, and it has only run in the Gazebo simulation, so start it on the real robot only with a person standing by the arm.
 
 ## 🧪 Continuous Integration
 

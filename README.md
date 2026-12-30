@@ -80,7 +80,7 @@ Update the platform with `git -C extensions/openrosde-platform-ur5e pull`, then 
 | `docker/docker-compose-ur5e-ros1.yaml`      | Docker Compose overlay of the platform.                                                                                                  |
 | `docker/docker-compose-ur5e-ros2.yaml`      | Docker Compose overlay of the platform on ROS 2.                                                                                         |
 | `ros1/ur5e_catkin_ws/`                      | Catkin workspace with `openrosde_ur5e_launch`, `openrosde_ur5e_teleop`, and `openrosde_ur5e_behaviors`.                                  |
-| `ros2/ur5e_colcon_ws/`                      | colcon workspace with `openrosde_ur5e_launch` and `openrosde_ur5e_teleop`.                                                               |
+| `ros2/ur5e_colcon_ws/`                      | colcon workspace with `openrosde_ur5e_launch`, `openrosde_ur5e_teleop`, and `openrosde_ur5e_behaviors`.                                  |
 | `tmux/ur5e-ros1.panes`                      | Panes of the `tmux` sessions of the platform.                                                                                            |
 | `tmux/ur5e-ros2.panes`                      | Panes of the `tmux` sessions of the platform on ROS 2.                                                                                   |
 | `ci/`                                       | Checks of the plain UR5e in simulation, with its controllers and MoveIt Servo, which the CI runs in the container of each default setup. |
@@ -94,17 +94,18 @@ The layout is the one of the core, which the [Extensions](https://github.com/ope
 
 ## 📖 Documentation
 
-| Document                                                                                    | Description                                                             |
-| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| [Robot Platforms / UR5e](docs/robot-platforms/ur5e-ros1.md)                                 | Universal Robots UR5e configuration, simulation, and operation          |
-| [Robot Platforms / UR5e on ROS 2](docs/robot-platforms/ur5e-ros2.md)                        | Configuration, simulation, and operation on ROS 2                       |
-| [`openrosde_ur5e_launch`](ros1/ur5e_catkin_ws/src/openrosde_ur5e_launch/README.md)          | Launch files and the robot description package contract of the platform |
-| [`openrosde_ur5e_launch` on ROS 2](ros2/ur5e_colcon_ws/src/openrosde_ur5e_launch/README.md) | Launch files of the platform on ROS 2                                   |
-| [`openrosde_ur5e_teleop`](ros1/ur5e_catkin_ws/src/openrosde_ur5e_teleop/README.md)          | MoveIt Servo teleoperation on `/servo_server/delta_twist_cmds`          |
-| [`openrosde_ur5e_teleop` on ROS 2](ros2/ur5e_colcon_ws/src/openrosde_ur5e_teleop/README.md) | MoveIt Servo teleoperation on ROS 2                                     |
-| [`openrosde_ur5e_behaviors`](ros1/ur5e_catkin_ws/src/openrosde_ur5e_behaviors/README.md)    | FlexBE behaviors of the platform                                        |
-| [Basic Usage](https://github.com/openrosde/openrosde/blob/dev/docs/basic-usage.md)          | Full setup guide of the core of OpenRoSDE                               |
-| [Extensions](https://github.com/openrosde/openrosde/blob/dev/docs/extensions.md)            | How OpenRoSDE finds the files of a cloned extension and tests it        |
+| Document                                                                                          | Description                                                             |
+| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| [Robot Platforms / UR5e](docs/robot-platforms/ur5e-ros1.md)                                       | Universal Robots UR5e configuration, simulation, and operation          |
+| [Robot Platforms / UR5e on ROS 2](docs/robot-platforms/ur5e-ros2.md)                              | Configuration, simulation, and operation on ROS 2                       |
+| [`openrosde_ur5e_launch`](ros1/ur5e_catkin_ws/src/openrosde_ur5e_launch/README.md)                | Launch files and the robot description package contract of the platform |
+| [`openrosde_ur5e_launch` on ROS 2](ros2/ur5e_colcon_ws/src/openrosde_ur5e_launch/README.md)       | Launch files of the platform on ROS 2                                   |
+| [`openrosde_ur5e_teleop`](ros1/ur5e_catkin_ws/src/openrosde_ur5e_teleop/README.md)                | MoveIt Servo teleoperation on `/servo_server/delta_twist_cmds`          |
+| [`openrosde_ur5e_teleop` on ROS 2](ros2/ur5e_colcon_ws/src/openrosde_ur5e_teleop/README.md)       | MoveIt Servo teleoperation on ROS 2                                     |
+| [`openrosde_ur5e_behaviors`](ros1/ur5e_catkin_ws/src/openrosde_ur5e_behaviors/README.md)          | FlexBE behaviors of the platform                                        |
+| [`openrosde_ur5e_behaviors` on ROS 2](ros2/ur5e_colcon_ws/src/openrosde_ur5e_behaviors/README.md) | FlexBE behaviors of the platform on ROS 2                               |
+| [Basic Usage](https://github.com/openrosde/openrosde/blob/dev/docs/basic-usage.md)                | Full setup guide of the core of OpenRoSDE                               |
+| [Extensions](https://github.com/openrosde/openrosde/blob/dev/docs/extensions.md)                  | How OpenRoSDE finds the files of a cloned extension and tests it        |
 
 ## 🧪 Continuous Integration
 
