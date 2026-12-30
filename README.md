@@ -54,15 +54,20 @@ A setup adds its grippers, cameras, and input devices from device extensions, an
     OPENROSDE_UR5E_TEACH_PENDANT_IP=<robot-ip>
     ```
 
-5. Pull or build the Docker images, then run the container and build the workspaces:
+5. Pull or build the Docker images, then run the container:
 
     ```shell
     bash ./BUILD-DOCKER-IMAGE.bash
     bash ./RUN-DOCKER-CONTAINER.bash
+    ```
+
+6. Inside the container, build the workspaces:
+
+    ```shell
     openrosde-initialize-new-container
     ```
 
-6. Exit the container (`Ctrl+d`) and open the `tmux` session of the platform, `default-gazebo` for the simulation or `default-realworld` for the real robot:
+7. Exit the container (`Ctrl+d`) and open the `tmux` session of the platform, `default-gazebo` for the simulation or `default-realworld` for the real robot:
 
     ```shell
     bash ./RUN-TMUX-SESSION.bash "${USER}" default-gazebo
