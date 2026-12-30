@@ -84,7 +84,7 @@ Defaults of the velocity mode, while the trajectory mode publishes `trajectory_m
 - `command_out_topic`: `/joint_group_vel_controller/command`.
 
 Trajectory mode is the recommended default.
-The velocity configuration remains experimental, and for simulation alone, since the arm keeps its last velocity when MoveIt Servo ends during a motion.
+The velocity configuration remains experimental, and for URSim alone, the simulated controller of Universal Robots, since the arm keeps its last velocity when MoveIt Servo ends during a motion.
 
 ## Runtime Prerequisites
 
@@ -104,16 +104,19 @@ This package does not launch the robot driver, controllers, MoveIt configuration
 4. Start the bridge of an input device, or connect an application, that publishes on `/servo_server/delta_twist_cmds`.
 
 The default `controller_mode` is `trajectory`.
-Use `controller_mode:=velocity` only when you explicitly want the experimental velocity path.
+Use `controller_mode:=velocity` with URSim alone, when you explicitly want the experimental velocity path.
 
 If you want to launch components separately, start `ur5e_moveit_servo_velocity.launch` for velocity mode, or `ur5e_moveit_servo_trajectory.launch` for the trajectory path.
 
 ## Controller Switching
 
+> [!WARNING]
+> Never start the velocity controller on a real arm, which would move on until a limit or its emergency stop once MoveIt Servo ends during a motion.
+
 For true velocity control with the Universal Robots UR driver, MoveIt Servo must publish to `/joint_group_vel_controller/command` while the scaled position trajectory controller is stopped.
 `ur5e_teleop.launch` performs that switch automatically based on `controller_mode`, through `ur5e_controller_manager_switch.py`, but that velocity path is still experimental.
 
-Start the velocity controller and stop the scaled position trajectory controller:
+With URSim, start the velocity controller and stop the scaled position trajectory controller:
 
 ```shell
 rosservice call /controller_manager/switch_controller "start_controllers: ['joint_group_vel_controller']

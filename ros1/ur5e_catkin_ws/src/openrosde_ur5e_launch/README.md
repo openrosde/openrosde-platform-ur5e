@@ -87,6 +87,9 @@ roslaunch openrosde_launch flexbe_app_default.launch
 
 Load the `UR5e Example Behavior` behavior in the FlexBE App and press **Start**.
 
+> [!WARNING]
+> The behavior moves the arm as soon as it starts, so start it on the real robot only with a person standing by the arm.
+
 ## Robot Description
 
 The bringup, MoveIt, and RViz launch files load the robot description, the SRDF, the calibration of the robot, and the RViz layout from the ROS package that `OPENROSDE_UR5E_DESCRIPTION_PACKAGE` names, which defaults to `openrosde_ur5e_launch`.
@@ -101,7 +104,13 @@ A setup with a gripper, cameras, or another robot replaces it with its own packa
 | `config/ur5e/ur5e_calibration.yaml`  | Kinematics calibration extracted from the real robot with `ur_calibration` |
 | `config/rviz/ur5e_rviz_default.rviz` | RViz layout, with the displays of the devices of the setup                 |
 
-The launch arguments `description_file`, `semantic_description_file`, `kinematics_config`, and `rviz_config` still override each file for one launch.
+These launch arguments still override a file for one launch:
+
+- `description_package:=<package>` replaces the whole package in every launch file that reads one of its files.
+- `semantic_description_file` replaces the SRDF in the bringup and MoveIt launch files.
+- `kinematics_config` replaces the calibration in `ur5e_bringup_default_realworld.launch`.
+- `description_file` replaces the robot description in `ur5e_bringup_default_gazebo.launch`.
+- `rviz_config` replaces the RViz layout in `ur5e_rviz_default.launch`.
 
 The xacro files of this package describe the plain robot, 13 links and 12 joints from `world` to `tool0` and `tool0_controller`, through the macro `openrosde_ur5e` of `urdf/inc/ur5e_macro.xacro`.
 A setup calls the same macro from its own xacro files, then mounts its devices on `tool0` or `world`:

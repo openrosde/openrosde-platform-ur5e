@@ -63,7 +63,13 @@ The default `config/ur5e/ur5e_calibration.yaml` holds the nominal kinematics of 
 roslaunch ur_calibration calibration_correction.launch robot_ip:=<robot-ip> target_filename:="${HOME}/ur5e_calibration.yaml"
 ```
 
-The launch arguments `description_file`, `semantic_description_file`, `kinematics_config`, and `rviz_config` still override each file for one launch.
+These launch arguments still override a file for one launch:
+
+- `description_package:=<package>` replaces the whole package in every launch file that reads one of its files.
+- `semantic_description_file` replaces the SRDF in the bringup and MoveIt launch files.
+- `kinematics_config` replaces the calibration in `ur5e_bringup_default_realworld.launch`.
+- `description_file` replaces the robot description in `ur5e_bringup_default_gazebo.launch`.
+- `rviz_config` replaces the RViz layout in `ur5e_rviz_default.launch`.
 
 ## 🌐 Network Configuration
 
@@ -180,7 +186,7 @@ The bridge of an input device, such as the one of [`openrosde-device-spacenav`](
 
 > [!WARNING]
 > In the velocity mode, the arm stops about a second after the commands end, but it keeps its last velocity when MoveIt Servo itself ends during a motion, as a trial on URSim, the simulated controller of Universal Robots, showed.
-> Use that mode in simulation alone, since a real arm would move on until a limit or its emergency stop.
+> Use that mode with URSim alone, since a real arm would move on until a limit or its emergency stop, and since the simulation in Gazebo loads no velocity controller.
 
 ### 🌳 TF Frames
 
@@ -238,4 +244,5 @@ roslaunch openrosde_launch flexbe_app_default.launch
 Load the `UR5e Example Behavior` behavior in the FlexBE App and press **Start**.
 
 > [!CAUTION]
-> The FlexBE example behavior is **experimental** and currently has known issues in the Gazebo simulation.
+> The behavior moves the arm as soon as it starts, so start it on the real robot only with a person standing by the arm.
+> It is **experimental** and currently has known issues in the Gazebo simulation.

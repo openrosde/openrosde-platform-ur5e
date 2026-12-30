@@ -20,7 +20,7 @@ It runs on ROS 1 Noetic as `ur5e-ros1`, and on ROS 2 Lyrical as `ur5e-ros2`.
 | `ur5e-ros2` | [Universal Robots UR5e](https://www.universal-robots.com/products/ur5e/) | ROS 2 Lyrical | [docs/robot-platforms/ur5e-ros2.md](docs/robot-platforms/ur5e-ros2.md) |
 
 > [!WARNING]
-> **On ROS 2, this platform has run in Gazebo and on the mock hardware of its driver only, and never on a real UR5e.**
+> **On ROS 2, this platform has run in Gazebo, on the mock hardware of its driver, and with URSim, the simulated controller of Universal Robots, but never on a real UR5e.**
 
 The platform is the plain robot as sold, fixed to `world`, with MoveIt, MoveIt Servo, and the Universal Robots ROS Driver, and nothing mounted on its tool flange.
 A setup adds its grippers, cameras, and input devices from device extensions, and mounts them in a robot description package of its own, as [Robot Description](docs/robot-platforms/ur5e-ros1.md#-robot-description) describes.
