@@ -7,6 +7,7 @@ It checks, with a timeout:
 - that '/joint_states' carries the six joints of the arm, and that 'robot_description' reaches a client that comes late,
 - that MoveIt plans and executes a motion of the group 'manipulator' through the action '/move_group',
 - that a 'geometry_msgs/msg/TwistStamped' on '/servo_server/delta_twist_cmds' moves the arm in the frame that it names, and that the arm stops with the commands,
+- that MoveIt Servo holds the arm at an obstacle that MoveIt takes on '/apply_planning_scene',
 - and that it switches from the trajectory controller to 'forward_velocity_controller' and back, as a teleop in another mode would.
 
 Usage: check-ros2-arm.py [--timeout <seconds>] [--use-sim-time]
@@ -19,17 +20,22 @@ import time
 import rclpy
 from controller_manager_msgs.srv import ListControllers
 from controller_manager_msgs.srv import SwitchController
+from geometry_msgs.msg import Pose
 from geometry_msgs.msg import TwistStamped
 from moveit_msgs.action import MoveGroup
+from moveit_msgs.msg import CollisionObject
 from moveit_msgs.msg import Constraints
 from moveit_msgs.msg import JointConstraint
 from moveit_msgs.msg import MoveItErrorCodes
+from moveit_msgs.msg import PlanningScene
 from moveit_msgs.msg import ServoStatus
+from moveit_msgs.srv import ApplyPlanningScene
 from rclpy.action import ActionClient
 from rclpy.parameter import Parameter
 from rclpy.qos import DurabilityPolicy
 from rclpy.qos import QoSProfile
 from sensor_msgs.msg import JointState
+from shape_msgs.msg import SolidPrimitive
 from std_msgs.msg import String
 from tf2_ros import Buffer
 from tf2_ros import TransformException
@@ -61,6 +67,7 @@ class ArmCheck:
         self.listener = TransformListener(self.transforms, self.node)
         self.list_client = self.node.create_client(ListControllers, "/controller_manager/list_controllers")
         self.switch_client = self.node.create_client(SwitchController, "/controller_manager/switch_controller")
+        self.scene_client = self.node.create_client(ApplyPlanningScene, "/apply_planning_scene")
         self.move_client = ActionClient(self.node, MoveGroup, "/move_group")
 
     def spin(self, seconds, action=None):
@@ -92,6 +99,28 @@ class ArmCheck:
         except TransformException:
             return None
         return (translation.x, translation.y, translation.z)
+
+    def send_twist(self):
+        twist = TwistStamped()
+        twist.header.stamp = self.node.get_clock().now().to_msg()
+        twist.header.frame_id = "base_link"
+        twist.twist.linear.z = 0.05
+        self.twist_publisher.publish(twist)
+
+    def apply_obstacle(self, operation):
+        # A box around the tool, which MoveIt places where the tool is when it takes the box.
+        obstacle = CollisionObject(id="obstacle", operation=operation)
+        obstacle.header.frame_id = "tool0"
+        if operation == CollisionObject.ADD:
+            obstacle.pose.orientation.w = 1.0
+            obstacle.primitives = [SolidPrimitive(type=SolidPrimitive.BOX, dimensions=[0.1, 0.1, 0.1])]
+            obstacle.primitive_poses = [Pose()]
+            obstacle.primitive_poses[0].orientation.w = 1.0
+        scene = PlanningScene(is_diff=True)
+        scene.robot_state.is_diff = True
+        scene.world.collision_objects = [obstacle]
+        response = self.call(self.scene_client.call_async(ApplyPlanningScene.Request(scene=scene)))
+        return response is not None and response.success
 
     def check_controllers(self):
         if not self.wait(self.list_client.service_is_ready):
@@ -149,15 +178,8 @@ class ArmCheck:
         if not self.wait(lambda: self.tool_position() is not None):
             return "no transform from 'base_link' to 'tool0'"
 
-        def send_twist():
-            twist = TwistStamped()
-            twist.header.stamp = self.node.get_clock().now().to_msg()
-            twist.header.frame_id = "base_link"
-            twist.twist.linear.z = 0.05
-            self.twist_publisher.publish(twist)
-
         start = self.tool_position()
-        self.spin(3.0, send_twist)
+        self.spin(3.0, self.send_twist)
         self.spin(1.5)
         end = self.tool_position()
         self.spin(1.5)
@@ -169,6 +191,24 @@ class ArmCheck:
         if drift > 0.002:
             return "the arm still moved by %.3f m after the last twist" % drift
         print("A twist on '/servo_server/delta_twist_cmds' moved the tool by %.3f m along z, and the arm stopped with it." % moved[2])
+        return None
+
+    def check_obstacle(self):
+        if not self.wait(self.scene_client.service_is_ready):
+            return "the service '/apply_planning_scene' did not come up within %.0f seconds" % self.timeout
+        if not self.apply_obstacle(CollisionObject.ADD):
+            return "MoveIt refused an obstacle on '/apply_planning_scene'"
+        self.spin(2.0)
+        start = self.tool_position()
+        self.spin(2.0, self.send_twist)
+        status = self.servo_status
+        moved = max(abs(after - before) for before, after in zip(start, self.tool_position()))
+        if not self.apply_obstacle(CollisionObject.REMOVE):
+            return "MoveIt kept the obstacle that '/apply_planning_scene' removes"
+        self.spin(2.0)
+        if status != ServoStatus.HALT_FOR_COLLISION or moved > 0.002:
+            return "MoveIt Servo moved the tool by %.3f m in an obstacle of the planning scene, with the status %s" % (moved, status)
+        print("MoveIt Servo held the arm at an obstacle of the planning scene of MoveIt.")
         return None
 
     def check_controller_switch(self):
@@ -188,7 +228,7 @@ def main():
     arguments = parser.parse_args()
     rclpy.init()
     check = ArmCheck(arguments.timeout, arguments.use_sim_time)
-    for step in (check.check_controllers, check.check_topics, check.check_motion_planning, check.check_teleoperation, check.check_controller_switch):
+    for step in (check.check_controllers, check.check_topics, check.check_motion_planning, check.check_teleoperation, check.check_obstacle, check.check_controller_switch):
         failure = step()
         if failure is not None:
             print("Error: The plain UR5e fails on ROS 2: " + failure + ".")

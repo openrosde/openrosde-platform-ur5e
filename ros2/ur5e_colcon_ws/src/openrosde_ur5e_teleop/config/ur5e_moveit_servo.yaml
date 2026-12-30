@@ -30,3 +30,4 @@
       self_collision_proximity_threshold: 0.01
       scene_collision_proximity_threshold: 0.02
       is_primary_planning_scene_monitor: false
+      monitored_planning_scene_topic: /monitored_planning_scene

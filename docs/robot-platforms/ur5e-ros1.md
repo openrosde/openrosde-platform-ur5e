@@ -188,13 +188,17 @@ The bridge of an input device, such as the one of [`openrosde-device-spacenav`](
 > In the velocity mode, the arm stops about a second after the commands end, but it keeps its last velocity when MoveIt Servo itself ends during a motion, as a trial on URSim, the simulated controller of Universal Robots, showed.
 > Use that mode with URSim alone, since a real arm would move on until a limit or its emergency stop, and since the simulation in Gazebo loads no velocity controller.
 
+> [!WARNING]
+> MoveIt Servo does not know the obstacles that an application adds through the service `/apply_planning_scene`, although MoveIt plans around them, so the arm moves into them.
+> It only knows the obstacles that arrive on the topics `/collision_object` and `/planning_scene` after its own start.
+
 ### 🌳 TF Frames
 
 When inspecting the TF tree (e.g. with `rqt_tf_tree`), you will notice two frames that come from the controller of a real UR robot, `base` and `tool0_controller`.
 This is expected, not a misconfiguration:
 
 - **`base`**: the robot controller's own base frame. It is rotated 180 degrees about Z relative to the ROS-standard `base_link` (the UR controller convention has X pointing backward, whereas REP-103 and `base_link` have X forward, Z up). The upstream Universal Robots driver (broadcaster `/ur_hardware_interface`) publishes the static `base_link` to `base` transform, which `robot_state_publisher` does not, so ROS poses can be related to what the teach pendant and controller report.
-- **`tool0_controller`**: the name that the driver gives to the TCP/flange pose as the UR controller reports it, as opposed to `tool0`, which `robot_state_publisher` computes via forward kinematics from `/joint_states`. The robot description of this platform also holds the frame, fixed at the pose of `tool0`, so it does not tell what the controller measures.
+- **`tool0_controller`**: the name that the driver gives to the TCP/flange pose as the UR controller reports it, as opposed to `tool0`, which `robot_state_publisher` computes via forward kinematics from `/joint_states`. The robot description of this platform also holds the frame, fixed at the pose of `tool0`, where the simulation and the model of MoveIt keep it. On a real robot, the driver replaces that pose in the TF tree while it is connected, so the frame then shows the tool center point set on the teach pendant, away from `tool0` by its offset.
 
 > [!TIP]
 > For motion planning and downstream math, always use the URDF/FK frames `base_link` and `tool0`, not `base` or `tool0_controller`, to avoid the 180 degree rotation surprise.
