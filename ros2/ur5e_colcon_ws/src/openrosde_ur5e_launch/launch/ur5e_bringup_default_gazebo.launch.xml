@@ -12,7 +12,7 @@
   <arg name="description_file" default="$(find-pkg-share $(var description_package))/urdf/ur5e_gazebo.xacro" />
 
   <!-- Gazebo simulation arguments. -->
-  <arg name="gui" default="true" description="Open the window of Gazebo, or else run its server alone" />
+  <arg name="gui" default="$(eval '\'$(env DISPLAY none)\' not in (\'\', \'none\')')" description="Open the window of Gazebo, or else run its server alone, as on a machine without a screen" />
   <arg name="gazebo_world" default="empty.sdf" />
 
   <!-- Gazebo controller arguments, whose names are those of the driver of the real robot. -->
