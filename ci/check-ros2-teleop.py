@@ -2,7 +2,7 @@
 
 """Check which controllers 'ur5e_teleop_default.launch.xml' takes on ROS 2, without starting any node.
 
-It declares the arguments of the launch file as 'ros2 launch' does, and stops before the first include, and checks:
+It declares the arguments of the launch file as a start of it would, stops before the first include, and checks:
 - that the simulated robot takes the modes 'trajectory' and 'velocity',
 - that a real one takes 'trajectory' alone, since 'forward_velocity_controller' would keep the last velocity of the arm,
 - and that the description package has its default when 'OPENROSDE_UR5E_DESCRIPTION_PACKAGE' is not set.
