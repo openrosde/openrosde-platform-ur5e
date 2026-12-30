@@ -78,6 +78,8 @@ Open the `tmux` session of the simulation, whose panes start the bringup, RViz, 
 bash ./RUN-TMUX-SESSION.bash "${USER}" default-gazebo
 ```
 
+Press `l` in each pane, which keeps the simulation on this machine, away from a real robot on the network.
+
 Plan and execute a motion with the panel `MotionPlanning` of RViz, or send a goal to the action `/move_group`.
 
 ## 🧰 Mock Hardware
