@@ -3,6 +3,7 @@
 # This script checks that the plain UR5e runs on ROS 2 with its controllers, MoveIt, and MoveIt Servo, as part of the CI of OpenRoSDE.
 # It starts 'ci/ur5e_ros2_check.launch.xml' twice: with the arm in Gazebo without a window, then with the driver of the real robot on its mock hardware, whose joints follow their commands and which reaches no robot.
 # The ROS client 'ci/check-ros2-arm.py' then checks the controllers, plans and executes a motion through '/move_group', drives the arm with a twist on '/servo_server/delta_twist_cmds', and switches between two controllers.
+# Before that, 'ci/check-ros2-teleop.py' checks that the teleop launch file refuses the velocity mode with a real arm, without starting any node.
 # It starts nothing in a container with a network interface other than the loopback that is up, so that only the simulated arm can move, as in the container of the CI, which is disconnected from every network before any check runs.
 # 'ci/check-no-motion.bash' of the core allows its launch file, since 'ci/allowed-simulation-launches.txt' names it.
 #
@@ -71,6 +72,7 @@ function openrosde-ur5e-check-environment () {
 
 # Check both environments, one after the other, since the controllers of both take the same names, and fail if any failed.
 OPENROSDE_UR5E_EXIT_CODE=0
+python3 "${OPENROSDE_UR5E_CI_DIR}/check-ros2-teleop.py" || OPENROSDE_UR5E_EXIT_CODE=1
 echo "Starting the UR5e on ROS 2 in Gazebo, with no network..."
 openrosde-ur5e-check-environment gazebo --use-sim-time || OPENROSDE_UR5E_EXIT_CODE=1
 echo "Starting the driver of the UR5e on ROS 2 on its mock hardware, with no network..."

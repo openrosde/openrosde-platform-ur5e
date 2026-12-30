@@ -14,7 +14,8 @@
 
   <!-- Resolve the robot description in the package that 'OPENROSDE_UR5E_DESCRIPTION_PACKAGE' names, which defaults to 'openrosde_ur5e_launch'. -->
   <!-- A setup replaces it with its own package, which holds 'urdf/ur5e_<environment>.xacro', 'config/ur5e/ur5e_<environment>.srdf', 'config/ur5e/ur5e_calibration.yaml', and 'config/rviz/ur5e_rviz_default.rviz'. -->
-  <arg name="description_package" default="$(eval '\'$(env OPENROSDE_UR5E_DESCRIPTION_PACKAGE \'\')\' or \'openrosde_ur5e_launch\'')" />
+  <let name="named_description_package" value="$(env OPENROSDE_UR5E_DESCRIPTION_PACKAGE '')" />
+  <arg name="description_package" default="$(eval '\'$(var named_description_package)\' or \'openrosde_ur5e_launch\'')" />
   <arg name="semantic_description_file" default="$(find-pkg-share $(var description_package))/config/ur5e/ur5e_$(var environment).srdf" />
 
   <!-- A setup holds its own 'config/rviz/ur5e_rviz_default.rviz' there, with the displays of its devices. -->
