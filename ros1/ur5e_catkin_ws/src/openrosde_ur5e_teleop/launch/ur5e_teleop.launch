@@ -15,6 +15,9 @@
   <arg name="command_out_type" default="$(eval 'std_msgs/Float64MultiArray' if arg('controller_mode') == 'velocity' else 'trajectory_msgs/JointTrajectory')" />
   <arg name="publish_joint_positions" default="$(eval 'false' if arg('controller_mode') == 'velocity' else 'true')" />
   <arg name="publish_joint_velocities" default="$(eval 'true' if arg('controller_mode') == 'velocity' else 'false')" />
+  <!-- In the low latency mode, MoveIt Servo commands the arm only as a twist arrives, so the trajectory controller stops the arm with the last twist. -->
+  <!-- The velocity controller keeps its last velocity instead, so there MoveIt Servo has to go on and command the stop. -->
+  <arg name="low_latency_mode" default="$(eval 'false' if arg('controller_mode') == 'velocity' else 'true')" />
   <arg name="switch_controllers" default="true" />
   <arg name="switch_service_name" default="/controller_manager/switch_controller" />
   <arg name="controllers_to_start" default="$(eval 'joint_group_vel_controller' if arg('controller_mode') == 'velocity' else 'scaled_pos_joint_traj_controller')" />
@@ -29,6 +32,7 @@
     <arg name="command_out_type" value="$(arg command_out_type)" />
     <arg name="publish_joint_positions" value="$(arg publish_joint_positions)" />
     <arg name="publish_joint_velocities" value="$(arg publish_joint_velocities)" />
+    <arg name="low_latency_mode" value="$(arg low_latency_mode)" />
     <arg name="switch_controllers" value="$(arg switch_controllers)" />
     <arg name="switch_service_name" value="$(arg switch_service_name)" />
     <arg name="controllers_to_start" value="$(arg controllers_to_start)" />
