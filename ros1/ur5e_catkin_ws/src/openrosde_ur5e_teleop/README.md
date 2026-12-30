@@ -84,7 +84,7 @@ Defaults of the velocity mode, while the trajectory mode publishes `trajectory_m
 - `command_out_topic`: `/joint_group_vel_controller/command`.
 
 Trajectory mode is the recommended default.
-The velocity configuration remains experimental.
+The velocity configuration remains experimental, and for simulation alone, since the arm keeps its last velocity when MoveIt Servo ends during a motion.
 
 ## Runtime Prerequisites
 

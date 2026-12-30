@@ -27,7 +27,8 @@ publish_joint_positions: false
 publish_joint_velocities: true
 publish_joint_accelerations: false
 status_topic: /servo_server/status
-low_latency_mode: true
+# Publish at a fixed rate, since the low latency mode sends nothing once the commands end, and the arm then keeps its last velocity.
+low_latency_mode: false
 
 check_collisions: true
 collision_check_type: threshold_distance

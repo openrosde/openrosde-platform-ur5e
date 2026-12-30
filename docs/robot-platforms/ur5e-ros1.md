@@ -179,7 +179,8 @@ The bridge of an input device, such as the one of [`openrosde-device-spacenav`](
 `controller_mode:=velocity` switches to the experimental velocity path, while the trajectory path stays the default.
 
 > [!WARNING]
-> Nobody has checked yet whether the arm stops in the velocity mode when MoveIt Servo ends during a motion, so use that mode in simulation alone.
+> In the velocity mode, the arm stops about a second after the commands end, but it keeps its last velocity when MoveIt Servo itself ends during a motion, as a trial on URSim, the simulated controller of Universal Robots, showed.
+> Use that mode in simulation alone, since a real arm would move on until a limit or its emergency stop.
 
 ### 🌳 TF Frames
 
