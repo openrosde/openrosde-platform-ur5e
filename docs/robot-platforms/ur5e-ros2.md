@@ -119,6 +119,8 @@ The bringup, MoveIt, and MoveIt Servo of `environment:=realworld` ran with PolyS
 - The arm stops when the program `external_control` stops, MoveIt cannot move it without that program, and it stays where it is once the program runs again.
 - Nothing moves before the program runs, as before an operator presses "Play".
 - The arm follows the commands of MoveIt Servo, and stops once they end.
+- The arm stops within half a second when the driver ends, when its container is killed, or when its network goes away during a slow planned motion.
+- The arm finishes its planned motion when MoveIt alone ends, since the driver already holds the whole trajectory, so closing the pane of MoveIt never stops the arm.
 
 URSim has neither the weight and the friction of a real arm nor the safety settings of yours, so the warnings of [Real Robot](#-real-robot) stay as they are.
 
