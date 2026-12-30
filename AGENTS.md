@@ -4,13 +4,13 @@ Instructions for AI agents and people working on this repository, the platform o
 
 ## Repository Overview
 
-This repository is an extension that the core of OpenRoSDE finds once it is cloned into `extensions/openrosde-platform-ur5e/` of the core, where `bash ./SWITCH-ROBOT-PLATFORM.bash ur5e` selects it.
+This repository is an extension that the core of OpenRoSDE finds once it is cloned into `extensions/openrosde-platform-ur5e/` of the core, where `bash ./SWITCH-ROBOT-PLATFORM.bash ur5e-ros1` selects it.
 It holds the robot as sold, with its public drivers, on ROS 1 Noetic, and nothing else.
 
-- `env/ur5e.env`, `docker/ur5e-devel/Dockerfile`, and `docker/docker-compose-ur5e.yaml`: The variables, the image layer, and the overlay of the platform.
-- `ros/ur5e_catkin_ws/src/`: The packages `openrosde_ur5e_launch`, `openrosde_ur5e_teleop`, and `openrosde_ur5e_behaviors`.
-- `tmux/ur5e.panes` and `terminator/ur5e.config`: The panes of the terminal session, which stay the same in both files until Terminator leaves OpenRoSDE.
-- `docs/robot-platforms/ur5e.md`: The guide of the platform.
+- `env/ur5e-ros1.env`, `docker/ur5e-ros1-devel/Dockerfile`, and `docker/docker-compose-ur5e-ros1.yaml`: The variables, the image layer, and the overlay of the platform.
+- `ros1/ur5e_catkin_ws/src/`: The packages `openrosde_ur5e_launch`, `openrosde_ur5e_teleop`, and `openrosde_ur5e_behaviors`.
+- `tmux/ur5e-ros1.panes`: The panes of the `tmux` sessions of the platform.
+- `docs/robot-platforms/ur5e-ros1.md`: The guide of the platform.
 - `ci/`: The check of the robot in Gazebo with MoveIt Servo.
 
 <!-- shared-conventions:start -->
@@ -105,6 +105,6 @@ Another section of this file can add to these rules or name an exception, and th
 ## Checking Commands
 
 - The workflow `test-with-openrosde.yml` tests every pull request with `dev` of the core on the setups that use this platform, and publishes nothing.
-- Check that no script of `ci/` can move a robot with `bash ./gitlab-ci/check-no-motion.bash extensions/openrosde-platform-ur5e/ci`, run from the core that holds this clone in `extensions/`.
+- Check that no script of `ci/` can move a robot with `bash ./ci/check-no-motion.bash extensions/openrosde-platform-ur5e/ci`, run from the core that holds this clone in `extensions/`.
 - Build the images and the workspaces on the Ubuntu development machine, as the Quick Start of `README.md` describes, or leave the full build to the CI and say so.
-- The core tests the commit of this repository that its `gitlab-ci/extensions.repos` pins, so a merged change reaches the CI of the core only once a pull request of the core moves that pin.
+- The core tests the commit of this repository that its `ci/extensions.repos` pins, so a merged change reaches the CI of the core only once a pull request of the core moves that pin.
