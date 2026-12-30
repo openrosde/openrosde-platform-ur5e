@@ -25,7 +25,7 @@ A setup mounts them in its own robot description and starts their launch files f
 Switch to the Universal Robots UR5e platform:
 
 ```shell
-bash ./SWITCH-ROBOT-PLATFORM.bash ur5e
+bash ./SWITCH-ROBOT-PLATFORM.bash ur5e-ros1
 ```
 
 Set the IP address of the teach pendant of your robot in `.env.custom`, which the template leaves empty:
