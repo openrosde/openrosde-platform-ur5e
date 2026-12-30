@@ -4,13 +4,14 @@ Platform-specific documentation for the [Universal Robots UR5e](https://www.univ
 The robot itself, its network, its bootup, its setup, its shutdown, and its emergency button are the same on both, so that page describes them once.
 
 > [!WARNING]
-> **On ROS 2, this platform has run in Gazebo and on the mock hardware of its driver only, and never on a real UR5e.**
+> **On ROS 2, this platform has run in Gazebo, on the mock hardware of its driver, and with URSim, the simulated controller of Universal Robots, but never on a real UR5e.**
 
 ## 🔗 External Resources
 
 - Official documentation of the ROS packages: [https://docs.universal-robots.com/Universal_Robots_ROS_Documentation/](https://docs.universal-robots.com/Universal_Robots_ROS_Documentation/)
 - Universal Robots ROS 2 Driver: [https://github.com/UniversalRobots/Universal_Robots_ROS2_Driver](https://github.com/UniversalRobots/Universal_Robots_ROS2_Driver)
 - Universal Robots simulation in Gazebo: [https://github.com/UniversalRobots/Universal_Robots_ROS2_GZ_Simulation](https://github.com/UniversalRobots/Universal_Robots_ROS2_GZ_Simulation)
+- URSim, the simulated controller: [https://hub.docker.com/r/universalrobots/ursim_e-series](https://hub.docker.com/r/universalrobots/ursim_e-series)
 - MoveIt Servo: [https://github.com/moveit/moveit2/tree/main/moveit_ros/moveit_servo](https://github.com/moveit/moveit2/tree/main/moveit_ros/moveit_servo)
 - ROS 2 in OpenRoSDE: [https://github.com/openrosde/openrosde/blob/dev/docs/ros2.md](https://github.com/openrosde/openrosde/blob/dev/docs/ros2.md)
 
@@ -108,6 +109,21 @@ ros2 launch openrosde_ur5e_launch ur5e_bringup_default_realworld.launch.xml use_
     ```
 
 3. Press the "Play" button on the teach pendant, then start RViz, MoveIt, and MoveIt Servo from their panes.
+
+## 🧪 Simulated Controller
+
+URSim runs the software of the real controller, PolyScope, with a simulated arm behind it, so it tries the bringup of the real robot with no robot.
+The bringup, MoveIt, and MoveIt Servo of `environment:=realworld` ran with PolyScope 5.26.3 in URSim, on a Docker network with no way out:
+
+- A planned motion arrives, and a canceled one stops on its way.
+- The arm stops when the program `external_control` stops, MoveIt cannot move it without that program, and it stays where it is once the program runs again.
+- Nothing moves before the program runs, as before an operator presses "Play".
+- The arm follows the commands of MoveIt Servo, and stops once they end.
+
+URSim has neither the weight and the friction of a real arm nor the safety settings of yours, so the warnings of [Real Robot](#-real-robot) stay as they are.
+
+> [!CAUTION]
+> The same launch files drive a real arm, so check that `robot_ip` is the address of URSim before you start them with `headless_mode:=true`.
 
 ## 🕹️ Robot Teleoperation
 
