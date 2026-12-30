@@ -3,7 +3,7 @@
 <launch>
 
   <!-- OpenRoSDE-specific launch: configures teleop for Gazebo. -->
-  <!-- It starts MoveIt Servo, which listens on '/servo_server/delta_twist_cmds', and switches the Gazebo controllers for it. -->
+  <!-- It starts MoveIt Servo, which listens on '/servo_server/delta_twist_cmds', and switches the Gazebo controllers for it only with 'switch_controllers:=true'. -->
   <!-- An input device or an application publishes 'geometry_msgs/TwistStamped' commands on that topic, as a setup chooses. -->
 
   <!-- Gazebo controller configuration. -->

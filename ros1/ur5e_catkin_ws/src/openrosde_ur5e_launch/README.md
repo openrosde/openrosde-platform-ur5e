@@ -36,7 +36,7 @@ Notes:
 To start the same Gazebo stack in a `tmux` session:
 
 ```shell
-bash ./RUN-TMUX-SESSION.bash #[docker-project] default-gazebo
+bash ./RUN-TMUX-SESSION.bash "${USER}" default-gazebo
 ```
 
 ## Real Robot Teleoperation
@@ -61,7 +61,7 @@ Notes:
 To start the same real robot stack in a `tmux` session:
 
 ```shell
-bash ./RUN-TMUX-SESSION.bash #[docker-project] default-realworld
+bash ./RUN-TMUX-SESSION.bash "${USER}" default-realworld
 ```
 
 ## Launch Files

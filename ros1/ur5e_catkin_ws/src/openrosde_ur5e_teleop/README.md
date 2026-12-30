@@ -64,7 +64,7 @@ Parameters:
 roslaunch openrosde_ur5e_teleop ur5e_moveit_servo_trajectory.launch
 ```
 
-This keeps the older `trajectory_msgs/JointTrajectory` output path and publishes to `/scaled_pos_joint_traj_controller/command`.
+This takes the `trajectory_msgs/JointTrajectory` output path and publishes to `/scaled_pos_joint_traj_controller/command`.
 
 ### Servo Configuration
 
@@ -73,7 +73,7 @@ The Servo node is launched from `moveit_servo/servo_server` using separate mode-
 - `config/ur5e_moveit_servo_velocity.yaml` for true velocity control.
 - `config/ur5e_moveit_servo_trajectory.yaml` for trajectory output.
 
-Important defaults:
+Defaults of the velocity mode, while the trajectory mode publishes `trajectory_msgs/JointTrajectory` on `/scaled_pos_joint_traj_controller/command`:
 
 - `move_group_name`: `manipulator`.
 - `planning_frame`: `base_link`.
@@ -106,7 +106,7 @@ This package does not launch the robot driver, controllers, MoveIt configuration
 The default `controller_mode` is `trajectory`.
 Use `controller_mode:=velocity` only when you explicitly want the experimental velocity path.
 
-If you want to launch components separately, start `ur5e_moveit_servo_velocity.launch` for velocity mode, or `ur5e_moveit_servo_trajectory.launch` for the older trajectory path.
+If you want to launch components separately, start `ur5e_moveit_servo_velocity.launch` for velocity mode, or `ur5e_moveit_servo_trajectory.launch` for the trajectory path.
 
 ## Controller Switching
 
@@ -123,7 +123,7 @@ start_asap: false
 timeout: 5.0"
 ```
 
-Switch back to the original trajectory-based teleop path:
+Switch back to the trajectory path:
 
 ```shell
 rosservice call /controller_manager/switch_controller "start_controllers: ['scaled_pos_joint_traj_controller']

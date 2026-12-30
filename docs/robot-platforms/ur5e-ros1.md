@@ -22,9 +22,10 @@ A setup mounts them in its own robot description and starts their launch files f
 
 ## ⚙️ Platform Configuration
 
-Switch to the Universal Robots UR5e platform:
+Clone this platform into `extensions/` of the core of OpenRoSDE, then switch to the Universal Robots UR5e platform:
 
 ```shell
+git clone https://github.com/openrosde/openrosde-platform-ur5e.git extensions/openrosde-platform-ur5e
 bash ./SWITCH-ROBOT-PLATFORM.bash ur5e-ros1
 ```
 
@@ -166,7 +167,8 @@ You should be able to plan and execute motions from RViz.
 
 ### 🕹️ Teleoperation
 
-`ur5e_teleop_default_realworld.launch` and `ur5e_teleop_default_gazebo.launch` start MoveIt Servo and switch the controllers for it:
+`ur5e_teleop_default_realworld.launch` and `ur5e_teleop_default_gazebo.launch` start MoveIt Servo.
+The first also switches the controllers for it, while the second switches them only with `switch_controllers:=true`:
 
 ```shell
 roslaunch openrosde_ur5e_launch ur5e_teleop_default_realworld.launch

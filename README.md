@@ -2,6 +2,7 @@
 
 The Universal Robots UR5e platform of [OpenRoSDE](https://github.com/openrosde/openrosde), read "Open Robotic SDE", the open-source Software Development Environment for collaborative robotics research maintained by [Coarobo GK](https://coarobo.com/).
 It is an extension that OpenRoSDE finds by name once it is cloned into `extensions/openrosde-platform-ur5e/` of the core.
+It runs on ROS 1 Noetic as `ur5e-ros1`, and on ROS 2 Lyrical as `ur5e-ros2`.
 
 [![Test with OpenRoSDE](https://github.com/openrosde/openrosde-platform-ur5e/actions/workflows/test-with-openrosde.yml/badge.svg?branch=main)](https://github.com/openrosde/openrosde-platform-ur5e/actions/workflows/test-with-openrosde.yml)
 [![ROS Noetic](https://img.shields.io/badge/ROS_Noetic-Framework-blue?logo=ros&logoColor=white)](http://wiki.ros.org/noetic)
@@ -59,11 +60,11 @@ A setup adds its grippers, cameras, and input devices from device extensions, an
 6. Exit the container (`Ctrl+d`) and open the `tmux` session of the platform, `default-gazebo` for the simulation or `default-realworld` for the real robot:
 
     ```shell
-    bash ./RUN-TMUX-SESSION.bash #[docker-project] default-gazebo
+    bash ./RUN-TMUX-SESSION.bash "${USER}" default-gazebo
     ```
 
 The core needs no change to find the platform, since `bash ./SWITCH-ROBOT-PLATFORM.bash` lists every platform of the cloned extensions.
-Update the platform with `git -C extensions/openrosde-platform-ur5e pull`, then `bash ./scripts/update-git-submodules.bash`.
+Update the platform with `git -C extensions/openrosde-platform-ur5e pull`.
 
 > [!IMPORTANT]
 > The bringup of the real robot starts the driver in teach pendant mode on both ROS 1 and ROS 2, so the robot runs no program until an operator presses "Play" on the teach pendant.
@@ -80,7 +81,7 @@ Update the platform with `git -C extensions/openrosde-platform-ur5e pull`, then 
 | `docker/docker-compose-ur5e-ros1.yaml`      | Docker Compose overlay of the platform.                                                                                                  |
 | `docker/docker-compose-ur5e-ros2.yaml`      | Docker Compose overlay of the platform on ROS 2.                                                                                         |
 | `ros1/ur5e_catkin_ws/`                      | Catkin workspace with `openrosde_ur5e_launch`, `openrosde_ur5e_teleop`, and `openrosde_ur5e_behaviors`.                                  |
-| `ros2/ur5e_colcon_ws/`                      | colcon workspace with `openrosde_ur5e_launch`, `openrosde_ur5e_teleop`, and `openrosde_ur5e_behaviors`.                                  |
+| `ros2/ur5e_colcon_ws/`                      | Colcon workspace with `openrosde_ur5e_launch`, `openrosde_ur5e_teleop`, and `openrosde_ur5e_behaviors`.                                  |
 | `tmux/ur5e-ros1.panes`                      | Panes of the `tmux` sessions of the platform.                                                                                            |
 | `tmux/ur5e-ros2.panes`                      | Panes of the `tmux` sessions of the platform on ROS 2.                                                                                   |
 | `ci/`                                       | Checks of the plain UR5e in simulation, with its controllers and MoveIt Servo, which the CI runs in the container of each default setup. |
@@ -106,6 +107,7 @@ The layout is the one of the core, which the [Extensions](https://github.com/ope
 | [`openrosde_ur5e_behaviors` on ROS 2](ros2/ur5e_colcon_ws/src/openrosde_ur5e_behaviors/README.md) | FlexBE behaviors of the platform on ROS 2                               |
 | [Basic Usage](https://github.com/openrosde/openrosde/blob/dev/docs/basic-usage.md)                | Full setup guide of the core of OpenRoSDE                               |
 | [Extensions](https://github.com/openrosde/openrosde/blob/dev/docs/extensions.md)                  | How OpenRoSDE finds the files of a cloned extension and tests it        |
+| [ROS 2](https://github.com/openrosde/openrosde/blob/dev/docs/ros2.md)                             | How OpenRoSDE runs a platform on ROS 2 beside those on ROS 1            |
 
 ## 🧪 Continuous Integration
 

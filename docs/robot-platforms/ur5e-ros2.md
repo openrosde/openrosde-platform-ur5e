@@ -13,9 +13,10 @@ The robot itself, its network, its bootup, its setup, its shutdown, and its emer
 
 ## ⚙️ Platform Configuration
 
-Switch to the platform on ROS 2:
+Clone this platform into `extensions/` of the core of OpenRoSDE, then switch to the platform on ROS 2:
 
 ```shell
+git clone https://github.com/openrosde/openrosde-platform-ur5e.git extensions/openrosde-platform-ur5e
 bash ./SWITCH-ROBOT-PLATFORM.bash ur5e-ros2
 ```
 
@@ -71,7 +72,7 @@ ros2 launch ur_calibration calibration_correction.launch.py robot_ip:=<robot-ip>
 Open the `tmux` session of the simulation, whose panes start the bringup, RViz, MoveIt, and MoveIt Servo, each after a key press:
 
 ```shell
-bash ./RUN-TMUX-SESSION.bash #[docker-project] default-gazebo
+bash ./RUN-TMUX-SESSION.bash "${USER}" default-gazebo
 ```
 
 Plan and execute a motion with the panel `MotionPlanning` of RViz, or send a goal to the action `/move_group`.
@@ -98,7 +99,7 @@ ros2 launch openrosde_ur5e_launch ur5e_bringup_default_realworld.launch.xml use_
 2. Open the `tmux` session of the real robot, and start the bringup:
 
     ```shell
-    bash ./RUN-TMUX-SESSION.bash #[docker-project] default-realworld
+    bash ./RUN-TMUX-SESSION.bash "${USER}" default-realworld
     ```
 
 3. Press the "Play" button on the teach pendant, then start RViz, MoveIt, and MoveIt Servo from their panes.
