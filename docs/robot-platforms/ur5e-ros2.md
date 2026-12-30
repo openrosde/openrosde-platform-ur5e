@@ -175,7 +175,7 @@ Start the bringup and MoveIt, then load the `UR5e Example Behavior` behavior in 
 
 ## 🧪 Continuous Integration
 
-- The CI of the core builds `ur5e-ros2-devel` on the base image of ROS 2 and tests the setup `ur5e-ros2`: it builds the colcon workspace, checks the robot model through `rosbridge`, and loads every launch entry point of the panes with `ros2 launch --show-args`.
+- The CI of the core builds `ur5e-ros2-devel` on the base image of ROS 2 and tests the setup `ur5e-ros2`: it builds the colcon workspace, checks the robot model through `rosbridge`, and resolves every launch entry point of the panes, with the files that it includes and the programs that it runs.
 - `ci/check-in-container.bash` then runs `ci/check-ros2-arm.bash` in the container with no network, which starts `ci/ur5e_ros2_check.launch.xml` with the arm in Gazebo without a window, then with the driver on its mock hardware.
 - `ci/check-ros2-arm.py` checks in each the controllers, `/joint_states`, and `/robot_description`, plans and executes a motion through `/move_group`, drives the arm with a twist on `/servo_server/delta_twist_cmds`, and switches between the two controllers of the teleop.
 - `ci/check-ros2-teleop.py` checks, without starting any node, that the teleop launch file refuses the velocity mode with a real arm.
