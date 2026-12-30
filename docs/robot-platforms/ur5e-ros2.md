@@ -3,6 +3,9 @@
 Platform-specific documentation for the [Universal Robots UR5e](https://www.universal-robots.com/products/ur5e/) on ROS 2 Lyrical Luth within OpenRoSDE, beside the platform `ur5e-ros1` of the same robot on ROS 1 Noetic, which [ur5e-ros1.md](ur5e-ros1.md) describes.
 The robot itself, its network, its bootup, its setup, its shutdown, and its emergency button are the same on both, so that page describes them once.
 
+> [!WARNING]
+> **On ROS 2, this platform has run in Gazebo and on the mock hardware of its driver only, and never on a real UR5e.**
+
 ## 🔗 External Resources
 
 - Official documentation of the ROS packages: [https://docs.universal-robots.com/Universal_Robots_ROS_Documentation/](https://docs.universal-robots.com/Universal_Robots_ROS_Documentation/)
@@ -88,7 +91,7 @@ ros2 launch openrosde_ur5e_launch ur5e_bringup_default_realworld.launch.xml use_
 ## 🤖 Real Robot
 
 > [!WARNING]
-> This platform has run in Gazebo and on the mock hardware of the driver, and has not run on a real UR5e yet.
+> Nobody has run these steps on a real UR5e yet.
 > Stay beside the robot with the emergency stop button in your hand for its first motions, at a low speed set on the teach pendant.
 
 > [!IMPORTANT]
@@ -115,8 +118,12 @@ ros2 launch openrosde_ur5e_launch ur5e_teleop_default.launch.xml environment:=ga
 - MoveIt Servo moves the tip of the planning group `manipulator`, `tool0` in the default SRDF, along the `geometry_msgs/msg/TwistStamped` commands that arrive on `/servo_server/delta_twist_cmds`, in m/s and rad/s.
 - Each command names its frame in `header.frame_id`, such as `base_link` or `tool0`, and MoveIt Servo refuses a command without one.
 - The arm stops when no command arrives for half a second.
-- `controller_mode:=velocity` sends joint velocities to `forward_velocity_controller` instead of positions to `joint_trajectory_controller`, and is still experimental.
+- `controller_mode:=velocity` sends joint velocities to `forward_velocity_controller` instead of positions to `joint_trajectory_controller`, is still experimental, and only starts with `environment:=gazebo`.
 - MoveIt and MoveIt Servo in trajectory mode share `joint_trajectory_controller`, so execute no planned motion while a teleop sends commands.
+
+> [!WARNING]
+> `forward_velocity_controller` keeps its last velocity when MoveIt Servo ends or stops sending, so a real arm would move on until a limit or its emergency stop.
+> `ur5e_teleop_default.launch.xml` refuses the velocity mode with `environment:=realworld` for this reason, so never start that controller on a real arm by another way.
 
 ## 📋 Launch Files Reference
 
@@ -151,3 +158,4 @@ Start the bringup and MoveIt, then load the `UR5e Example Behavior` behavior in 
 - The CI of the core builds `ur5e-ros2-devel` on the base image of ROS 2 and tests the setup `ur5e-ros2`: it builds the colcon workspace, checks the robot model through `rosbridge`, and loads every launch entry point of the panes with `ros2 launch --show-args`.
 - `ci/check-in-container.bash` then runs `ci/check-ros2-arm.bash` in the container with no network, which starts `ci/ur5e_ros2_check.launch.xml` with the arm in Gazebo without a window, then with the driver on its mock hardware.
 - `ci/check-ros2-arm.py` checks in each the controllers, `/joint_states`, and `/robot_description`, plans and executes a motion through `/move_group`, drives the arm with a twist on `/servo_server/delta_twist_cmds`, and switches between the two controllers of the teleop.
+- `ci/check-ros2-teleop.py` checks, without starting any node, that the teleop launch file refuses the velocity mode with a real arm.

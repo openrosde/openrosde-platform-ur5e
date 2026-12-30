@@ -18,7 +18,7 @@ ros2 launch openrosde_ur5e_launch ur5e_teleop_default.launch.xml environment:=ga
 
 | Argument                    | Content                                                                                                                             |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `controller_mode`           | `trajectory` for `joint_trajectory_controller`, the default, or `velocity` for `forward_velocity_controller`, which is experimental |
+| `controller_mode`           | `trajectory` for `joint_trajectory_controller`, the default, or `velocity` for `forward_velocity_controller`, in simulation alone   |
 | `switch_controllers`        | `true` by default, to start the controller of `controller_mode` and stop the other                                                  |
 | `servo_config_file`         | Settings of MoveIt Servo, `config/ur5e_moveit_servo.yaml` by default                                                                |
 | `semantic_description_file` | SRDF of the robot                                                                                                                   |

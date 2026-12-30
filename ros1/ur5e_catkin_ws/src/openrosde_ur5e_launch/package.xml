@@ -17,6 +17,7 @@
 
   <exec_depend>openrosde_launch</exec_depend>
   <exec_depend>openrosde_ur5e_teleop</exec_depend>
+  <exec_depend>moveit_ros_move_group</exec_depend>
   <exec_depend>robot_state_publisher</exec_depend>
   <exec_depend>rviz</exec_depend>
   <exec_depend>ur5e_moveit_config</exec_depend>

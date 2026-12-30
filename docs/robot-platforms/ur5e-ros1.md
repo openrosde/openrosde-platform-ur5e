@@ -178,13 +178,16 @@ MoveIt Servo then moves the end effector frame, `flange` by default, along the `
 The bridge of an input device, such as the one of [`openrosde-device-spacenav`](https://github.com/openrosde/openrosde-device-spacenav), or an application publishes these commands, and a setup starts the bridges of its own input devices beside the teleop launch file.
 `controller_mode:=velocity` switches to the experimental velocity path, while the trajectory path stays the default.
 
+> [!WARNING]
+> Nobody has checked yet whether the arm stops in the velocity mode when MoveIt Servo ends during a motion, so use that mode in simulation alone.
+
 ### 🌳 TF Frames
 
-When inspecting the TF tree (e.g. with `rqt_tf_tree`), you will notice two frames attached near `base_link` that are **not** broadcast by `robot_state_publisher`: `base` and `tool0_controller`.
-This is expected, not a misconfiguration. Both are published by the upstream Universal Robots driver (broadcaster `/ur_hardware_interface`) and appear on every real UR robot:
+When inspecting the TF tree (e.g. with `rqt_tf_tree`), you will notice two frames that come from the controller of a real UR robot, `base` and `tool0_controller`.
+This is expected, not a misconfiguration:
 
-- **`base`**: the robot controller's own base frame. It is rotated 180 degrees about Z relative to the ROS-standard `base_link` (the UR controller convention has X pointing backward, whereas REP-103 and `base_link` have X forward, Z up). The driver publishes the static `base_link` to `base` transform so ROS poses can be related to what the teach pendant and controller report.
-- **`tool0_controller`**: the TCP/flange pose as measured and reported live by the UR controller, as opposed to `tool0`, which `robot_state_publisher` computes via forward kinematics from `/joint_states`. The two should be nearly identical. `tool0_controller` is useful for validating the driver's kinematics against the controller's own reading.
+- **`base`**: the robot controller's own base frame. It is rotated 180 degrees about Z relative to the ROS-standard `base_link` (the UR controller convention has X pointing backward, whereas REP-103 and `base_link` have X forward, Z up). The upstream Universal Robots driver (broadcaster `/ur_hardware_interface`) publishes the static `base_link` to `base` transform, which `robot_state_publisher` does not, so ROS poses can be related to what the teach pendant and controller report.
+- **`tool0_controller`**: the name that the driver gives to the TCP/flange pose as the UR controller reports it, as opposed to `tool0`, which `robot_state_publisher` computes via forward kinematics from `/joint_states`. The robot description of this platform also holds the frame, fixed at the pose of `tool0`, so it does not tell what the controller measures.
 
 > [!TIP]
 > For motion planning and downstream math, always use the URDF/FK frames `base_link` and `tool0`, not `base` or `tool0_controller`, to avoid the 180 degree rotation surprise.

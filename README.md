@@ -19,6 +19,9 @@ It runs on ROS 1 Noetic as `ur5e-ros1`, and on ROS 2 Lyrical as `ur5e-ros2`.
 | `ur5e-ros1` | [Universal Robots UR5e](https://www.universal-robots.com/products/ur5e/) | ROS 1 Noetic  | [docs/robot-platforms/ur5e-ros1.md](docs/robot-platforms/ur5e-ros1.md) |
 | `ur5e-ros2` | [Universal Robots UR5e](https://www.universal-robots.com/products/ur5e/) | ROS 2 Lyrical | [docs/robot-platforms/ur5e-ros2.md](docs/robot-platforms/ur5e-ros2.md) |
 
+> [!WARNING]
+> **On ROS 2, this platform has run in Gazebo and on the mock hardware of its driver only, and never on a real UR5e.**
+
 The platform is the plain robot as sold, fixed to `world`, with MoveIt, MoveIt Servo, and the Universal Robots ROS Driver, and nothing mounted on its tool flange.
 A setup adds its grippers, cameras, and input devices from device extensions, and mounts them in a robot description package of its own, as [Robot Description](docs/robot-platforms/ur5e-ros1.md#-robot-description) describes.
 
@@ -121,7 +124,7 @@ It calls the reusable workflow `extension.yml` of the core, `openrosde/openrosde
 - It also checks that no script of the CI can move a robot, and that the meshes of the workspaces convert into valid GLB files.
 
 The CI of the core of OpenRoSDE tests this platform at the commit that `ci/extensions.repos` of the core pins: it builds or reuses the images `ghcr.io/openrosde/ur5e-ros1-devel` and `ghcr.io/openrosde/ur5e-ros2-devel`, builds the workspaces in each, and checks every launch entry point of the panes.
-It publishes the images as `dev` or `main` from those branches of the core, and under the tag of a release of the core, such as `v3.0.0`.
+It publishes the images as `dev` or `main` from those branches of the core, and under the tag of each release of the core.
 
 In the container of the default setup `ur5e-ros1`, cut from every network, `ci/check-in-container.bash` starts the plain UR5e in Gazebo with `gzserver` alone and MoveIt Servo, checks its controllers, switches between two of them, and checks `/joint_states` and MoveIt Servo, which only the simulated arm feels.
 In the container of `ur5e-ros2`, it starts the arm in Gazebo, then the driver on its mock hardware, and in each it plans and executes a motion with MoveIt, drives the arm with MoveIt Servo, and switches between two controllers.
