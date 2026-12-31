@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<launch>
+
+  <!-- OpenRoSDE-specific: the plain UR5e on ROS 2 with MoveIt and MoveIt Servo, which 'ci/check-ros2-arm.bash' starts in a container without network, for the CI only. -->
+  <!-- 'gazebo' simulates the arm in Gazebo without a window, and 'realworld' starts the driver of the real robot on its mock hardware, which this file sets itself, so no argument can reach a real robot from here. -->
+  <arg name="environment">
+    <choice value="gazebo" />
+    <choice value="realworld" />
+  </arg>
+
+  <include file="$(find-pkg-share openrosde_ur5e_launch)/launch/ur5e_bringup_default_gazebo.launch.xml" if="$(eval '\'$(var environment)\' == \'gazebo\'')">
+    <arg name="gui" value="false" />
+  </include>
+  <include file="$(find-pkg-share openrosde_ur5e_launch)/launch/ur5e_bringup_default_realworld.launch.xml" if="$(eval '\'$(var environment)\' == \'realworld\'')">
+    <arg name="robot_ip" value="127.0.0.1" />
+    <arg name="use_mock_hardware" value="true" />
+  </include>
+
+  <!-- Start MoveIt and MoveIt Servo, as the panes of the platform do. -->
+  <include file="$(find-pkg-share openrosde_ur5e_launch)/launch/ur5e_moveit_default.launch.xml">
+    <arg name="environment" value="$(var environment)" />
+  </include>
+  <include file="$(find-pkg-share openrosde_ur5e_launch)/launch/ur5e_teleop_default.launch.xml">
+    <arg name="environment" value="$(var environment)" />
+  </include>
+
+</launch>

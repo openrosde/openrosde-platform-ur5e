@@ -4,7 +4,7 @@
 # It starts 'ci/ur5e_gazebo_check.launch': the UR5e in Gazebo without a GUI ('gzserver' alone), as 'ur5e_bringup_default_gazebo.launch' starts it, and MoveIt Servo, as 'ur5e_teleop_default_gazebo.launch' starts it.
 # The ROS client 'ci/check-gazebo.py' then checks the controllers, switches between two of them, and checks '/joint_states' and MoveIt Servo, which catches a controller plugin missing from the image that resolving the launch files never sees.
 # It starts nothing in a container with a network interface other than the loopback that is up, so that only the simulated arm can move, as in the container of the CI, which is disconnected from every network before any check runs.
-# 'gitlab-ci/check-no-motion.bash' of the core allows its launch file, since 'ci/allowed-simulation-launches.txt' names it.
+# 'ci/check-no-motion.bash' of the core allows its launch file, since 'ci/allowed-simulation-launches.txt' names it.
 #
 # Usage: bash ./ci/check-gazebo.bash [timeout]
 #
@@ -43,10 +43,14 @@ export ROS_HOSTNAME=localhost
 unset ROS_IP
 export GAZEBO_MODEL_DATABASE_URI=
 
-# Stop every node of the launch file, Gazebo included, by stopping its process group, then print the end of its log when the check failed.
+# Print the end of the log of the launch file when the check failed, before the shutdown fills it, then stop every node of the launch file, Gazebo included, by stopping its process group.
 function openrosde-ur5e-stop-launch () {
   local OPENROSDE_UR5E_CHECK_EXIT_CODE=$?
   local OPENROSDE_UR5E_WAITED_SECONDS
+  if [ "${OPENROSDE_UR5E_CHECK_EXIT_CODE}" -ne 0 ]; then
+    echo "End of the log of 'ci/ur5e_gazebo_check.launch':"
+    tail -n 80 "${OPENROSDE_UR5E_LAUNCH_LOG_FILE}"
+  fi
   if [ -n "${OPENROSDE_UR5E_LAUNCH_PID}" ]; then
     kill -INT -- "-${OPENROSDE_UR5E_LAUNCH_PID}" > /dev/null 2>&1
     for OPENROSDE_UR5E_WAITED_SECONDS in $(seq 1 30); do
@@ -54,10 +58,6 @@ function openrosde-ur5e-stop-launch () {
       sleep 1
     done
     kill -KILL -- "-${OPENROSDE_UR5E_LAUNCH_PID}" > /dev/null 2>&1
-  fi
-  if [ "${OPENROSDE_UR5E_CHECK_EXIT_CODE}" -ne 0 ]; then
-    echo "End of the log of 'ci/ur5e_gazebo_check.launch':"
-    tail -n 80 "${OPENROSDE_UR5E_LAUNCH_LOG_FILE}"
   fi
   rm -f "${OPENROSDE_UR5E_LAUNCH_LOG_FILE}"
   exit "${OPENROSDE_UR5E_CHECK_EXIT_CODE}"
