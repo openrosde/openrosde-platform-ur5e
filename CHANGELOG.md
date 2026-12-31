@@ -25,4 +25,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 - On ROS 1, the teleoperation stops the arm with its last command, where the arm went on for up to a second in the default mode and kept its last velocity in the velocity mode (#8).
 
-[Unreleased]: https://github.com/openrosde/openrosde-platform-ur5e/commits/dev
+## [3.1.0] - 2026-12-31
+
+The first version of the UR5e in its own repository.
+It goes with the core 3.1 of OpenRoSDE.
+On the real arm, stop the teleoperation with care: the arm can go on for up to a second after the last command, and keeps its last velocity in the velocity mode, which the next version corrects.
+
+### Added
+
+- The platform `ur5e` runs the Universal Robots UR5e on ROS 1 Noetic, with its driver, MoveIt, MoveIt Servo, and Gazebo.
+
+[Unreleased]: https://github.com/openrosde/openrosde-platform-ur5e/compare/v3.1.0...dev
+[3.1.0]: https://github.com/openrosde/openrosde-platform-ur5e/releases/tag/v3.1.0
