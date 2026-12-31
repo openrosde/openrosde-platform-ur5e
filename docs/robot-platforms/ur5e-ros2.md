@@ -4,7 +4,7 @@ Platform-specific documentation for the [Universal Robots UR5e](https://www.univ
 The robot itself, its network, its bootup, its setup, its shutdown, and its emergency button are the same on both, so that page describes them once.
 
 > [!WARNING]
-> **On ROS 2, this platform has run in Gazebo, on the mock hardware of its driver, and with URSim, the simulated controller of Universal Robots, but never on a real UR5e.**
+> **On ROS 2, this platform is experimental: it has run in Gazebo, on the mock hardware of its driver, and with URSim, the simulated controller of Universal Robots, and it has read the state of a real UR5e, but it has never moved one.**
 
 ## 🔗 External Resources
 
@@ -94,7 +94,7 @@ ros2 launch openrosde_ur5e_launch ur5e_bringup_default_realworld.launch.xml use_
 ## 🤖 Real Robot
 
 > [!WARNING]
-> Nobody has run these steps on a real UR5e yet.
+> Nobody has moved a real UR5e with these steps yet, and only the driver and MoveIt have run beside one, without a motion.
 > Stay beside the robot with the emergency stop button in your hand for its first motions, at a low speed set on the teach pendant.
 
 > [!IMPORTANT]
@@ -108,7 +108,10 @@ ros2 launch openrosde_ur5e_launch ur5e_bringup_default_realworld.launch.xml use_
     bash ./RUN-TMUX-SESSION.bash "${USER}" default-realworld
     ```
 
-3. Press the "Play" button on the teach pendant, then start RViz, MoveIt, and MoveIt Servo from their panes.
+3. Press the "Play" button on the teach pendant, then start RViz and MoveIt from their panes.
+
+> [!CAUTION]
+> Never start the teleoperation with a real arm on ROS 2 yet, as [Robot Teleoperation](#️-robot-teleoperation) explains.
 
 ## 🧪 Simulated Controller
 
@@ -142,6 +145,10 @@ ros2 launch openrosde_ur5e_launch ur5e_teleop_default.launch.xml environment:=ga
 - `controller_mode:=velocity` sends joint velocities to `forward_velocity_controller` instead of positions to `joint_trajectory_controller`, is still experimental, and only starts with `environment:=gazebo`.
 - Let go of the input device before you start the program of the robot or a controller again, since MoveIt Servo keeps moving its target meanwhile, and the arm would jump to it.
 - MoveIt and MoveIt Servo in trajectory mode share `joint_trajectory_controller`, so execute no planned motion while a teleop sends commands.
+
+> [!CAUTION]
+> Never drive a real arm with this teleoperation yet, since a real arm that follows slowly, such as at a low speed on the teach pendant, could move on after the operator lets go.
+> MoveIt Servo on ROS 2 builds each command on its own last one and not on the joints of the arm, so a push of one second left the command 0.87 rad ahead of an arm that did not follow, as https://github.com/openrosde/openrosde-platform-ur5e/issues/4 describes.
 
 > [!WARNING]
 > `forward_velocity_controller` keeps its last velocity when MoveIt Servo ends or stops sending, so a real arm would move on until a limit or its emergency stop.

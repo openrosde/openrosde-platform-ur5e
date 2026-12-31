@@ -171,6 +171,10 @@ roslaunch openrosde_ur5e_launch ur5e_rviz_default.launch
 
 You should be able to plan and execute motions from RViz.
 
+> [!WARNING]
+> The "Stop" button of RViz is no emergency stop, and the arm needs longer to rest at a lower speed on the teach pendant.
+> At a speed of 10 %, a real UR5e came to rest about 5 seconds and 10 degrees after the button.
+
 ### 🕹️ Teleoperation
 
 `ur5e_teleop_default_realworld.launch` and `ur5e_teleop_default_gazebo.launch` start MoveIt Servo.
