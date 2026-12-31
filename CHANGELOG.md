@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-31
+
+Version 4 of the UR5e runs on ROS 2 beside ROS 1.
+It goes with the core 4.0 of OpenRoSDE.
+On ROS 1, it has moved a real UR5e, with planned motions and with the teleoperation.
+On ROS 2 it is experimental, and has read the state of a real UR5e without moving it.
+On a real arm, never use `controller_mode:=velocity` on ROS 1, since the arm keeps its last velocity when MoveIt Servo ends (#5), and never count on MoveIt Servo to stop the arm before an obstacle, on ROS 1 (#7) or on ROS 2 (#11).
+
 ### Added
 
 - The platform `ur5e-ros2` runs the UR5e on ROS 2 Lyrical, with the driver, MoveIt, MoveIt Servo, Gazebo, a mock hardware, and a behavior of FlexBE, and stays experimental, since nobody has moved a real arm with it (#8).
@@ -35,5 +43,6 @@ On the real arm, stop the teleoperation with care: the arm can go on for up to a
 
 - The platform `ur5e` runs the Universal Robots UR5e on ROS 1 Noetic, with its driver, MoveIt, MoveIt Servo, and Gazebo.
 
-[Unreleased]: https://github.com/openrosde/openrosde-platform-ur5e/compare/v3.1.0...dev
+[Unreleased]: https://github.com/openrosde/openrosde-platform-ur5e/compare/v4.0.0...dev
+[4.0.0]: https://github.com/openrosde/openrosde-platform-ur5e/compare/v3.1.0...v4.0.0
 [3.1.0]: https://github.com/openrosde/openrosde-platform-ur5e/releases/tag/v3.1.0
