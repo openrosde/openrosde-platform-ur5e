@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<launch>
+
+  <!-- https://github.com/moveit/moveit2/tree/main/moveit_ros/moveit_servo -->
+  <!-- OpenRoSDE-specific launch: starts MoveIt Servo and the controller switch for UR5e teleop. -->
+  <!-- MoveIt Servo listens for 'geometry_msgs/msg/TwistStamped' commands on '/servo_server/delta_twist_cmds', which an input device or an application of a setup publishes. -->
+
+  <!-- Model of the robot, which 'ur5e_teleop_default.launch.xml' of 'openrosde_ur5e_launch' names. -->
+  <arg name="semantic_description_file" />
+  <arg name="kinematics_file" />
+  <arg name="joint_limits_file" />
+  <arg name="use_sim_time" default="false" />
+
+  <!-- 'trajectory' sends joint positions to 'joint_trajectory_controller', and 'velocity' sends joint velocities to 'forward_velocity_controller'. -->
+  <arg name="controller_mode" default="trajectory">
+    <choice value="trajectory" />
+    <choice value="velocity" />
+  </arg>
+  <arg name="servo_config_file" default="$(find-pkg-share openrosde_ur5e_teleop)/config/ur5e_moveit_servo.yaml" />
+  <let name="is_velocity" value="$(eval '\'$(var controller_mode)\' == \'velocity\'')" />
+  <let name="command_out_topic" value="$(eval '\'/forward_velocity_controller/commands\' if $(var is_velocity) else \'/joint_trajectory_controller/joint_trajectory\'')" />
+  <let name="command_out_type" value="$(eval '\'std_msgs/Float64MultiArray\' if $(var is_velocity) else \'trajectory_msgs/JointTrajectory\'')" />
+  <let name="controller_to_start" value="$(eval '\'forward_velocity_controller\' if $(var is_velocity) else \'joint_trajectory_controller\'')" />
+  <let name="controller_to_stop" value="$(eval '\'joint_trajectory_controller\' if $(var is_velocity) else \'forward_velocity_controller\'')" />
+
+  <!-- Start the controller of 'controller_mode' and stop the other, which changes nothing when it already runs. -->
+  <arg name="switch_controllers" default="true" />
+  <executable cmd="ros2 control switch_controllers --best-effort --activate $(var controller_to_start) --deactivate $(var controller_to_stop)" output="screen" if="$(var switch_controllers)" />
+
+  <!-- Start MoveIt Servo under the name that it has on ROS 1, so that its topics keep theirs. -->
+  <node pkg="moveit_servo" exec="servo_node" name="servo_server" output="screen">
+    <param from="$(var servo_config_file)" />
+    <param from="$(var kinematics_file)" />
+    <param from="$(var joint_limits_file)" />
+    <param name="moveit_servo.command_out_topic" value="$(var command_out_topic)" />
+    <param name="moveit_servo.command_out_type" value="$(var command_out_type)" />
+    <param name="moveit_servo.publish_joint_positions" value="$(not $(var is_velocity))" />
+    <param name="moveit_servo.publish_joint_velocities" value="$(var is_velocity)" />
+    <param name="robot_description_semantic" value="$(command 'cat $(var semantic_description_file)')" type="str" />
+    <param name="use_sim_time" value="$(var use_sim_time)" />
+  </node>
+
+  <!-- Select the twists among the commands of MoveIt Servo, which drops every command until then, while it took twists from the start on ROS 1. -->
+  <executable cmd="ros2 service call /servo_server/switch_command_type moveit_msgs/srv/ServoCommandType '{command_type: 1}'" output="screen" />
+
+</launch>

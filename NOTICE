@@ -31,7 +31,7 @@ SOFTWARE.
 
 Third-party software
 
-The file `ros/ur5e_catkin_ws/src/openrosde_ur5e_launch/config/ur5e/ur5e_calibration.yaml` is a copy, under a header of comments, of `ur_description/config/ur5e/default_kinematics.yaml` of the package `ur_description` 1.5.0 of ROS-Industrial, https://github.com/ros-industrial/universal_robot (branch `noetic-devel`), licensed under the BSD 3-Clause License of `ur_description/LICENSE`, whose text follows.
+The file `ros1/ur5e_catkin_ws/src/openrosde_ur5e_launch/config/ur5e/ur5e_calibration.yaml` is a copy, under a header of comments, of `ur_description/config/ur5e/default_kinematics.yaml` of the package `ur_description` 1.5.0 of ROS-Industrial, https://github.com/ros-industrial/universal_robot (branch `noetic-devel`), licensed under the BSD 3-Clause License of `ur_description/LICENSE`, whose text follows.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are met:
@@ -59,7 +59,12 @@ CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
 ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGE.
 
-The image `ur5e-devel`, built from `docker/ur5e-devel/Dockerfile`, installs the packages below from the ROS repositories, each under its own license:
+The image `ur5e-ros1-devel`, built from `docker/ur5e-ros1-devel/Dockerfile`, installs the packages below from the ROS repositories, each under its own license:
 - `ros-noetic-ur-robot-driver` and `ros-noetic-ur-calibration` of the Universal Robots ROS Driver, https://github.com/UniversalRobots/Universal_Robots_ROS_Driver, licensed under the Apache License, Version 2.0, with parts under the BSD 2-Clause and the zlib licenses, as `ur_robot_driver/package.xml` declares.
 - `ros-noetic-universal-robots` of ROS-Industrial, https://github.com/ros-industrial/universal_robot, licensed under the BSD 3-Clause License, apart from the meshes of some robot models, which `ur_description/package.xml` puts under the Terms and Conditions for Use of Graphical Documentation of Universal Robots A/S.
 - `ros-noetic-rqt-joint-trajectory-controller` of `ros_controllers`, https://github.com/ros-controls/ros_controllers, licensed under the BSD License, as its `package.xml` declares.
+
+The image `ur5e-ros2-devel`, built from `docker/ur5e-ros2-devel/Dockerfile`, installs the packages below from the ROS 2 repositories, each under its own license:
+- `ros-lyrical-ur-robot-driver`, `ros-lyrical-ur-controllers`, and `ros-lyrical-ur-calibration` of the Universal Robots ROS 2 Driver, https://github.com/UniversalRobots/Universal_Robots_ROS2_Driver, and `ros-lyrical-ur-simulation-gz` of its simulation, https://github.com/UniversalRobots/Universal_Robots_ROS2_GZ_Simulation, licensed under the BSD 3-Clause License, as each `package.xml` declares.
+- `ros-lyrical-ur-client-library` of Universal Robots, https://github.com/UniversalRobots/Universal_Robots_Client_Library, licensed under the Apache License, Version 2.0, with parts under the BSD 2-Clause, the zlib, and the MIT licenses, as its `package.xml` declares.
+- `ros-lyrical-ur-description` of Universal Robots, https://github.com/UniversalRobots/Universal_Robots_ROS2_Description, licensed under the BSD 3-Clause License, apart from the meshes of some robot models, which its `package.xml` puts under the Terms and Conditions for Use of Graphical Documentation of Universal Robots A/S.

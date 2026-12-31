@@ -1,0 +1,49 @@
+# Settings of 'move_group': the planner, the execution of the trajectories, and the planning scene.
+/**:
+  ros__parameters:
+    # Wait for the bringup to publish the robot description, in seconds.
+    robot_description_timeout: 60.0
+    publish_robot_description_semantic: true
+
+    # Plan with OMPL, with the adapters that MoveIt uses by default.
+    planning_pipelines: ["ompl"]
+    default_planning_pipeline: ompl
+    ompl:
+      planning_plugins: ["ompl_interface/OMPLPlanner"]
+      request_adapters:
+        - default_planning_request_adapters/ResolveConstraintFrames
+        - default_planning_request_adapters/ValidateWorkspaceBounds
+        - default_planning_request_adapters/CheckStartStateBounds
+        - default_planning_request_adapters/CheckStartStateCollision
+      response_adapters:
+        - default_planning_response_adapters/AddTimeOptimalParameterization
+        - default_planning_response_adapters/ValidateSolution
+        - default_planning_response_adapters/DisplayMotionPath
+
+    # Send the trajectories to 'joint_trajectory_controller', which the driver of the real robot and the simulation both start.
+    # The duration of a trajectory is not monitored, since the controller slows down with the speed slider of the teach pendant.
+    moveit_controller_manager: moveit_simple_controller_manager/MoveItSimpleControllerManager
+    trajectory_execution:
+      allowed_execution_duration_scaling: 1.2
+      allowed_goal_duration_margin: 0.5
+      allowed_start_tolerance: 0.01
+      execution_duration_monitoring: false
+    moveit_simple_controller_manager:
+      controller_names: ["joint_trajectory_controller"]
+      joint_trajectory_controller:
+        type: FollowJointTrajectory
+        action_ns: follow_joint_trajectory
+        default: true
+        joints:
+          - shoulder_pan_joint
+          - shoulder_lift_joint
+          - elbow_joint
+          - wrist_1_joint
+          - wrist_2_joint
+          - wrist_3_joint
+
+    # Publish the planning scene, which RViz and MoveIt Servo read.
+    publish_planning_scene: true
+    publish_geometry_updates: true
+    publish_state_updates: true
+    publish_transforms_updates: true
