@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# This script checks that the plain UR5e runs in Gazebo with the controllers and the MoveIt Servo that its launch files start, as part of the CI of OpenRoSDE.
-# It starts 'ci/ur5e_gazebo_check.launch': the UR5e in Gazebo without a GUI ('gzserver' alone), as 'ur5e_bringup_default_gazebo.launch' starts it, and MoveIt Servo, as 'ur5e_teleop_default_gazebo.launch' starts it.
-# The ROS client 'ci/check-gazebo.py' then checks the controllers, switches between two of them, and checks '/joint_states' and MoveIt Servo, which catches a controller plugin missing from the image that resolving the launch files never sees.
+# This script checks that the plain UR5e runs in Gazebo with the controllers, the MoveIt, and the MoveIt Servo that its launch files start, as part of the CI of OpenRoSDE.
+# It starts 'ci/ur5e_gazebo_check.launch': the UR5e in Gazebo without a GUI ('gzserver' alone), as 'ur5e_bringup_default_gazebo.launch' starts it, MoveIt, as 'ur5e_moveit_default_gazebo.launch' starts it, and MoveIt Servo, as 'ur5e_teleop_default_gazebo.launch' starts it.
+# The ROS client 'ci/check-gazebo.py' then checks the controllers, switches between two of them, and checks '/joint_states', MoveIt Servo, and that MoveIt Servo stops at an obstacle of MoveIt, which catches a controller plugin missing from the image that resolving the launch files never sees.
 # It starts nothing in a container with a network interface other than the loopback that is up, so that only the simulated arm can move, as in the container of the CI, which is disconnected from every network before any check runs.
 # 'ci/check-no-motion.bash' of the core allows its launch file, since 'ci/allowed-simulation-launches.txt' names it.
 #
@@ -67,7 +67,7 @@ trap openrosde-ur5e-stop-launch EXIT
 ################################################################################
 
 # Start the simulation and MoveIt Servo in a process group of their own, then run the client against them.
-echo "Starting the UR5e in Gazebo and MoveIt Servo, with no network..."
+echo "Starting the UR5e in Gazebo, MoveIt, and MoveIt Servo, with no network..."
 setsid roslaunch -p "${OPENROSDE_UR5E_MASTER_PORT}" "${OPENROSDE_UR5E_CI_DIR}/ur5e_gazebo_check.launch" < /dev/null > "${OPENROSDE_UR5E_LAUNCH_LOG_FILE}" 2>&1 &
 OPENROSDE_UR5E_LAUNCH_PID=$!
 timeout "$((OPENROSDE_UR5E_CHECK_TIMEOUT + 120))" python3 "${OPENROSDE_UR5E_CI_DIR}/check-gazebo.py" --timeout "${OPENROSDE_UR5E_CHECK_TIMEOUT}"

@@ -19,6 +19,8 @@
   <arg name="controllers_to_start" default="" />
   <arg name="controllers_to_stop" default="" />
   <arg name="wait_for_switch_service_timeout" default="20.0" />
+  <!-- Topic on which 'move_group' publishes the changes of its planning scene, whichever way an application made them. -->
+  <arg name="planning_scene_topic" default="/move_group/monitored_planning_scene" />
 
   <node pkg="openrosde_ur5e_teleop"
     type="ur5e_controller_manager_switch.py"
@@ -35,6 +37,8 @@
     type="servo_server"
     name="servo_server"
     output="screen">
+    <!-- Follow the planning scene of 'move_group', since MoveIt Servo only listens to '/planning_scene' by itself, which the service '/apply_planning_scene' never reaches. -->
+    <remap from="/planning_scene" to="$(arg planning_scene_topic)" />
     <rosparam command="load" file="$(arg servo_config_file)" />
     <param name="planning_frame" value="$(arg planning_frame)" />
     <param name="ee_frame_name" value="$(arg ee_frame_name)" />
@@ -44,6 +48,14 @@
     <param name="publish_joint_positions" value="$(arg publish_joint_positions)" />
     <param name="publish_joint_velocities" value="$(arg publish_joint_velocities)" />
     <param name="low_latency_mode" value="$(arg low_latency_mode)" />
+  </node>
+
+  <!-- Give MoveIt Servo the obstacles that are older than itself. -->
+  <node pkg="openrosde_ur5e_teleop"
+    type="ur5e_planning_scene_sync.py"
+    name="ur5e_planning_scene_sync"
+    output="screen">
+    <param name="planning_scene_topic" value="$(arg planning_scene_topic)" />
   </node>
 
 </launch>

@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- On ROS 1, MoveIt Servo stops the arm at every obstacle of the planning scene of MoveIt, also at one that an application added through `/apply_planning_scene` or before MoveIt Servo started, which only the simulated arm has shown so far (#7, #16).
+- On ROS 1, the switch of the controllers for the teleoperation no longer asks to stop a controller that does not run (#16).
+
 ## [4.0.0] - 2026-12-31
 
 Version 4 of the UR5e runs on ROS 2 beside ROS 1.

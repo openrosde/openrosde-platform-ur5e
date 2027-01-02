@@ -16,6 +16,7 @@
   <buildtool_depend>catkin</buildtool_depend>
 
   <depend>controller_manager_msgs</depend>
+  <depend>moveit_msgs</depend>
   <depend>rospy</depend>
 
   <exec_depend>moveit_servo</exec_depend>

@@ -57,6 +57,7 @@ Parameters:
 - `command_out_type`: Defaults to `std_msgs/Float64MultiArray`.
 - `publish_joint_positions`: Defaults to `false`.
 - `publish_joint_velocities`: Defaults to `true`.
+- `planning_scene_topic`: Topic on which `move_group` publishes its planning scene. Defaults to `/move_group/monitored_planning_scene`.
 
 ### Trajectory
 
@@ -85,6 +86,12 @@ Defaults of the velocity mode, while the trajectory mode publishes `trajectory_m
 
 Trajectory mode is the recommended default.
 The velocity configuration remains experimental, and for URSim alone, the simulated controller of Universal Robots, since the arm keeps its last velocity when MoveIt Servo ends during a motion.
+
+### Planning Scene
+
+MoveIt Servo follows the planning scene of `move_group`, so it stops the arm at the obstacles that MoveIt plans around.
+The node `ur5e_planning_scene_sync` sends it the obstacles that are older than itself, since `move_group` publishes its whole scene only once.
+After a stop at an obstacle, MoveIt Servo stays stopped until the service `/servo_server/reset_servo_status` resets it.
 
 ## Runtime Prerequisites
 
