@@ -140,7 +140,7 @@ It calls the reusable workflow `extension.yml` of the core, `openrosde/openrosde
 The CI of the core of OpenRoSDE tests this platform at the commit that `ci/extensions.repos` of the core pins: it builds or reuses the images `ghcr.io/openrosde/ur5e-ros1-devel` and `ghcr.io/openrosde/ur5e-ros2-devel`, builds the workspaces in each, and checks every launch entry point of the panes.
 It publishes the images as `dev` or `main` from those branches of the core, and under the tag of each release of the core.
 
-In the container of the default setup `ur5e-ros1`, cut from every network, `ci/check-in-container.bash` starts the plain UR5e in Gazebo with `gzserver` alone and MoveIt Servo, checks its controllers, switches between two of them, and checks `/joint_states` and MoveIt Servo, which only the simulated arm feels.
+In the container of the default setup `ur5e-ros1`, cut from every network, `ci/check-in-container.bash` starts the plain UR5e in Gazebo with `gzserver` alone, MoveIt, and MoveIt Servo, checks its controllers, switches between two of them, and checks `/joint_states`, MoveIt Servo, and its stop at an obstacle of MoveIt, which only the simulated arm feels.
 In the container of `ur5e-ros2`, it starts the arm in Gazebo, then the driver on its mock hardware, and in each it plans and executes a motion with MoveIt, drives the arm with MoveIt Servo, and switches between two controllers.
 
 ## 🔗 External Resources

@@ -192,9 +192,16 @@ The bridge of an input device, such as the one of [`openrosde-device-spacenav`](
 > In the velocity mode, the arm stops about a second after the commands end, but it keeps its last velocity when MoveIt Servo itself ends during a motion, as a trial on URSim, the simulated controller of Universal Robots, showed.
 > Use that mode with URSim alone, since a real arm would move on until a limit or its emergency stop, and since the simulation in Gazebo loads no velocity controller.
 
+While MoveIt runs, MoveIt Servo stops the arm at every obstacle of its planning scene, whichever way an application added it, and whichever of the two started first.
+It then stays stopped, even once the obstacle is gone, until this service resets it:
+
+```shell
+rosservice call /servo_server/reset_servo_status
+```
+
 > [!WARNING]
-> MoveIt Servo does not know the obstacles that an application adds through the service `/apply_planning_scene`, although MoveIt plans around them, so the arm moves into them.
-> It only knows the obstacles that arrive on the topics `/collision_object` and `/planning_scene` after its own start.
+> Only the simulated arm has stopped at such an obstacle so far, so never count on MoveIt Servo to stop a real arm in time.
+> An obstacle that nobody added to the planning scene stays unknown to MoveIt Servo, as to MoveIt.
 
 ### 🌳 TF Frames
 

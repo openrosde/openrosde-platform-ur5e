@@ -103,8 +103,8 @@ class Ur5eSwitchControllerModeNode(object):
             if state is None:
                 rospy.loginfo("Controller %s is not loaded; skipping stop request", controller_name)
                 continue
-            if state == "stopped":
-                rospy.loginfo("Controller %s is already stopped; skipping stop request", controller_name)
+            if state != "running":
+                rospy.loginfo("Controller %s is %s and not running; skipping stop request", controller_name, state)
                 continue
             filtered_stop.append(controller_name)
 
