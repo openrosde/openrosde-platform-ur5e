@@ -1,0 +1,24 @@
+# Settings of the UR5e on ROS 2 for the benchmark of OpenRoSDE, which 'docs/benchmark.md' of the core describes.
+# 'ci/start-simulation.bash' starts its simulation.
+
+# Largest distance at which the robot has reached a mark, in radians of a joint.
+tolerance: 0.05
+
+# Settings of 'openrois-adapter-rosbridge', whose skills are the marks, three poses on an arc in front of the robot, and the rest pose.
+# The speed is the default one of a joint motion of Universal Robots, 1.04 rad/s and 1.4 rad/s2, as factors of the limits of MoveIt.
+openrois:
+  engine_id: ur5e
+  ros_version: 2
+  pose:
+    map_frame: base_link
+    robot_frame: tool0
+  reaction:
+    moveit:
+      velocity_scaling: 0.33
+      acceleration_scaling: 0.28
+      poses:
+        manipulator:
+          mark_a: {shoulder_pan_joint: -0.6, shoulder_lift_joint: -1.5708, elbow_joint: 1.5708, wrist_1_joint: -1.5708, wrist_2_joint: -1.5708, wrist_3_joint: 0.0}
+          mark_b: {shoulder_pan_joint: 0.0, shoulder_lift_joint: -1.5708, elbow_joint: 1.5708, wrist_1_joint: -1.5708, wrist_2_joint: -1.5708, wrist_3_joint: 0.0}
+          mark_c: {shoulder_pan_joint: 0.6, shoulder_lift_joint: -1.5708, elbow_joint: 1.5708, wrist_1_joint: -1.5708, wrist_2_joint: -1.5708, wrist_3_joint: 0.0}
+          home: {shoulder_pan_joint: 0.0, shoulder_lift_joint: -1.5708, elbow_joint: 0.0, wrist_1_joint: -1.5708, wrist_2_joint: 0.0, wrist_3_joint: 0.0}

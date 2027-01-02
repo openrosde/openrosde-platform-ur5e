@@ -170,6 +170,8 @@ The following launch files are available for the platform (package: `openrosde_u
 ## 🧪 FlexBE Behavior
 
 The `openrosde_ur5e_flexbe_behaviors` package provides an example behavior that loops the arm between the `home` and `up` SRDF named states using `SrdfStateToMoveit` of `openrosde_flexbe_states` of the core and `WaitState`.
+Its parameter `speed_scaling` is the part of the top speed and acceleration of the joints that MoveIt uses, `0.33` by default, which is 1.04 rad/s, the default speed of a joint motion on a UR5e.
+Set it to `0.1` in the panel of the behavior for a first motion on the real robot.
 
 To start the FlexBE behavior engine and WebUI:
 
@@ -188,3 +190,4 @@ Start the bringup and MoveIt, then load the `UR5e Example Behavior` behavior in 
 - `ci/check-in-container.bash` then runs `ci/check-ros2-arm.bash` in the container with no network, which starts `ci/ur5e_ros2_check.launch.xml` with the arm in Gazebo without a window, then with the driver on its mock hardware.
 - `ci/check-ros2-arm.py` checks in each the controllers, `/joint_states`, and `/robot_description`, plans and executes a motion through `/move_group`, drives the arm with a twist on `/servo_server/delta_twist_cmds`, checks that MoveIt Servo holds it at an obstacle of the planning scene, and switches between the two controllers of the teleop.
 - `ci/check-ros2-teleop.py` checks, without starting any node, that the teleop launch file refuses the velocity mode with a real arm.
+- It then runs `ci/check-example-behavior.bash`, which drives the robot for three laps of the example behavior in Gazebo, with MoveIt, and fails unless every motion moves it and a stop leaves it still.

@@ -29,7 +29,7 @@
   <!-- Gazebo simulation arguments. -->
   <arg name="tf_prefix" default="" />
   <arg name="tf_pub_rate" default="500" />
-  <arg name="paused" default="false" />
+  <arg name="paused" default="false" doc="Leave the simulation paused once the arm is in its first pose." />
   <arg name="gui" default="true" />
   <arg name="gazebo_model_name" default="robot" />
   <arg name="gazebo_world" default="worlds/empty.world" />
@@ -57,6 +57,9 @@
   </group>
 
   <!-- Start 'robot_state_publisher' and Gazebo simulation. -->
+  <!-- Gazebo starts paused and runs once the arm is in its first pose, since an arm that no controller holds yet falls on the ground, where its last joint then shakes against its limit for ever. -->
+  <arg name="unpause_option" value="-unpause" unless="$(arg paused)" />
+  <arg name="unpause_option" value="" if="$(arg paused)" />
   <node pkg="robot_state_publisher" type="robot_state_publisher" name="robot_state_publisher">
     <param name="publish_frequency" type="double" value="$(arg tf_pub_rate)" />
     <param name="tf_prefix" value="$(arg tf_prefix)" />
@@ -69,14 +72,26 @@
     <arg name="gazebo_model_name" value="$(arg gazebo_model_name)" />
     <arg name="gazebo_world" value="$(arg gazebo_world)" />
     <arg name="gui" value="$(arg gui)" />
-    <arg name="paused" value="$(arg paused)" />
+    <arg name="paused" value="true" />
     <arg name="robot_description_param_name" value="$(arg robot_description_param_name)" />
     <arg name="spawn_z" value="$(arg spawn_z)" />
     <arg name="start_gazebo" value="$(arg start_gazebo)" />
-    <arg name="initial_joint_positions" value="$(arg initial_joint_positions)" />
+    <arg name="initial_joint_positions" value="$(arg initial_joint_positions) $(arg unpause_option)" />
   </include>
 
+  <!-- Replace the upstream gains of the arm, which the include above loads. -->
+  <!-- Their integral part, at most 1 Nm, does not carry the weight of the arm, so that it sags by 0.01 rad, and sinks under any twist of MoveIt Servo, which starts again from the measured pose each time. -->
+  <!-- The damping of their base joint, 'd: 200', shakes an upright arm, which turns too easily for it, so that no motion to the pose 'up' ends. -->
+  <rosparam param="eff_joint_traj_controller/gains">
+    shoulder_pan_joint: {p: 4000, d: 80, i: 2000, i_clamp: 150, antiwindup: true}
+    shoulder_lift_joint: {p: 10000, d: 200, i: 5000, i_clamp: 150, antiwindup: true}
+    elbow_joint: {p: 2000, d: 20, i: 2000, i_clamp: 150, antiwindup: true}
+    wrist_1_joint: {p: 500, d: 1, i: 500, i_clamp: 28, antiwindup: true}
+    wrist_2_joint: {p: 500, d: 1, i: 500, i_clamp: 28, antiwindup: true}
+    wrist_3_joint: {p: 10, d: 0.1, i: 10, i_clamp: 28, antiwindup: true}
+  </rosparam>
+
   <!-- Maximize the Gazebo window after it opens. -->
-  <node name="maximize_gazebo" pkg="openrosde_launch" type="maximize-app-window.bash" args="Gazebo" />
+  <node if="$(arg gui)" name="maximize_gazebo" pkg="openrosde_launch" type="maximize-app-window.bash" args="Gazebo" />
 
 </launch>

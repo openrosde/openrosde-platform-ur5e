@@ -102,6 +102,7 @@ Update the platform with `git -C extensions/openrosde-platform-ur5e pull`.
 | `tmux/ur5e-ros1.panes`                      | Panes of the `tmux` sessions of the platform.                                                                                            |
 | `tmux/ur5e-ros2.panes`                      | Panes of the `tmux` sessions of the platform on ROS 2.                                                                                   |
 | `ci/`                                       | Checks of the plain UR5e in simulation, with its controllers and MoveIt Servo, which the CI runs in the container of each default setup. |
+| `benchmark/`                                | Settings of the robot for the benchmark of OpenRoSDE, whose simulation `ci/start-simulation.bash` starts.                                |
 | `docs/robot-platforms/ur5e-ros1.md`         | Documentation of the platform.                                                                                                           |
 | `docs/robot-platforms/ur5e-ros2.md`         | Documentation of the platform on ROS 2, with the names that change.                                                                      |
 | `.github/workflows/test-with-openrosde.yml` | Workflow that tests this platform with the core of OpenRoSDE, as [Continuous Integration](#-continuous-integration) describes.           |

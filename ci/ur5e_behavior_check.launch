@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<launch>
+
+  <!-- OpenRoSDE-specific: the UR5e in Gazebo without a GUI, with MoveIt, which 'ci/check-example-behavior.bash' starts in a container without network, for the CI only. -->
+
+  <!-- Start the UR5e in the world of its bringup, with 'gzserver' alone and no 'gzclient'. -->
+  <include file="$(find openrosde_ur5e_launch)/launch/ur5e_bringup_default_gazebo.launch">
+    <arg name="gui" value="false" />
+  </include>
+
+  <!-- Start MoveIt, as the panes of the platform do. -->
+  <include file="$(find openrosde_ur5e_launch)/launch/ur5e_moveit_default_gazebo.launch" />
+
+</launch>
