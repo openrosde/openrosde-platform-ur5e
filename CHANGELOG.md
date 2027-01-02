@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+### Added
+
+- The tests run the example behavior on ROS 1 and ROS 2 in Gazebo and check that the robot follows each move, and that it stops when the behavior stops (#15).
+
+### Changed
+
+- The parameter `speed_scaling` of the example behavior sets the speed of the arm, 0.33 by default, which is the speed that Universal Robots gives to a motion of the joints (#15).
+
+### Fixed
+
+- On ROS 1, the example behavior moves the simulated arm again, which it drove at its top speed until its controllers gave up (#15).
+- On ROS 1, the simulated arm holds its pose while its controllers start, and its joints no longer shake (#15).
+
 ## [4.0.0] - 2026-12-31
 
 Version 4 of the UR5e runs on ROS 2 beside ROS 1.

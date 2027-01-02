@@ -3,3 +3,5 @@
 ur5e_gazebo_check.launch
 # 'ci/check-ros2-arm.bash' starts the plain UR5e on ROS 2 in Gazebo, then on the mock hardware of its driver, with MoveIt and MoveIt Servo, in a container without network.
 ur5e_ros2_check.launch.xml
+# 'ci/check-example-behavior.bash' starts the UR5e on ROS 1 in Gazebo, with MoveIt, in a container without network, and 'ur5e_ros2_check.launch.xml' above on ROS 2.
+ur5e_behavior_check.launch

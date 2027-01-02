@@ -19,6 +19,11 @@
 			<max value="10.0" />
 		</param>
 
+		<param type="numeric" name="speed_scaling" default="0.33" label="speed_scaling" hint="Sets the part of the top speed and acceleration of the joints to move at">
+			<min value="0.01" />
+			<max value="1.0" />
+		</param>
+
 	</params>
 
 

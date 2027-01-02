@@ -241,7 +241,9 @@ The following launch files are available for the Universal Robots UR5e platform 
 
 ## 🧪 FlexBE Behavior
 
-The `openrosde_ur5e_flexbe_behaviors` package provides an example behavior that loops the arm between the `home` and `up` SRDF named states using `SrdfStateToMoveit` and `WaitState`.
+The `openrosde_ur5e_flexbe_behaviors` package provides an example behavior that loops the arm between the `home` and `up` SRDF named states using `SrdfStateToMoveit` of `openrosde_flexbe_states` of the core and `WaitState`.
+Its parameter `speed_scaling` is the part of the top speed and acceleration of the joints that MoveIt uses, `0.33` by default, which is 1.04 rad/s, the default speed of a joint motion on a UR5e.
+Set it to `0.1` in the panel of the behavior for a first motion on the real robot.
 
 To start the FlexBE behavior engine and app:
 
@@ -253,4 +255,4 @@ Load the `UR5e Example Behavior` behavior in the FlexBE App and press **Start**.
 
 > [!CAUTION]
 > The behavior moves the arm as soon as it starts, so start it on the real robot only with a person standing by the arm.
-> It is **experimental** and currently has known issues in the Gazebo simulation.
+> This version of the behavior has only run in the Gazebo simulation.
