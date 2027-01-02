@@ -25,8 +25,6 @@
   <arg name="controller_config_file" default="$(find ur_gazebo)/config/ur5e_controllers.yaml" />
   <arg name="controllers" default="joint_state_controller eff_joint_traj_controller" />
   <arg name="stopped_controllers" default="joint_group_eff_controller" />
-  <!-- The damping of the upstream gains, 'd: 200', shakes the base of an upright arm, which turns too easily for it, so that no motion to the pose 'up' ends. -->
-  <arg name="shoulder_pan_gains" default="{p: 4000, d: 80, i: 1, i_clamp: 1}" />
 
   <!-- Gazebo simulation arguments. -->
   <arg name="tf_prefix" default="" />
@@ -81,8 +79,17 @@
     <arg name="initial_joint_positions" value="$(arg initial_joint_positions) $(arg unpause_option)" />
   </include>
 
-  <!-- Replace the upstream gains of the base joint, which the include above loads. -->
-  <rosparam param="eff_joint_traj_controller/gains/shoulder_pan_joint" subst_value="true">$(arg shoulder_pan_gains)</rosparam>
+  <!-- Replace the upstream gains of the arm, which the include above loads. -->
+  <!-- Their integral part, at most 1 Nm, does not carry the weight of the arm, so that it sags by 0.01 rad, and sinks under any twist of MoveIt Servo, which starts again from the measured pose each time. -->
+  <!-- The damping of their base joint, 'd: 200', shakes an upright arm, which turns too easily for it, so that no motion to the pose 'up' ends. -->
+  <rosparam param="eff_joint_traj_controller/gains">
+    shoulder_pan_joint: {p: 4000, d: 80, i: 2000, i_clamp: 150, antiwindup: true}
+    shoulder_lift_joint: {p: 10000, d: 200, i: 5000, i_clamp: 150, antiwindup: true}
+    elbow_joint: {p: 2000, d: 20, i: 2000, i_clamp: 150, antiwindup: true}
+    wrist_1_joint: {p: 500, d: 1, i: 500, i_clamp: 28, antiwindup: true}
+    wrist_2_joint: {p: 500, d: 1, i: 500, i_clamp: 28, antiwindup: true}
+    wrist_3_joint: {p: 10, d: 0.1, i: 10, i_clamp: 28, antiwindup: true}
+  </rosparam>
 
   <!-- Maximize the Gazebo window after it opens. -->
   <node if="$(arg gui)" name="maximize_gazebo" pkg="openrosde_launch" type="maximize-app-window.bash" args="Gazebo" />

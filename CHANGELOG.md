@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 - On ROS 1, the example behavior moves the simulated arm again, which it drove at its top speed until its controllers gave up (#15).
 - On ROS 1, the simulated arm holds its pose while its controllers start, and its joints no longer shake (#15).
+- On ROS 1, the simulated arm no longer sags under its own weight, nor sinks while MoveIt Servo drives it (#15).
 
 ## [4.0.0] - 2026-12-31
 
